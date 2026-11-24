@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Макет блока «События эмитента», пример МГКЛ</title>
+<style>
+:root {
+  --bg: #f4f5f7; --card: #ffffff; --text: #1a1d21; --muted: #5d6673; --line: #e2e5ea;
+  --accent: #2b59c3; --warn: #b4540a; --warn-bg: #fdf0e3; --neutral-bg: #eef1f5; --ok: #2f7d4f;
+  --banner-bg: #fff6cc; --banner-text: #5c4a00;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101216; --card: #1a1d23; --text: #e8eaed; --muted: #9aa3b0; --line: #2a2f38;
+    --accent: #7ba2ff; --warn: #ffb066; --warn-bg: #2e2216; --neutral-bg: #232830; --ok: #6fd29a;
+    --banner-bg: #3a3210; --banner-text: #f3e5a0;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 420px; margin: 0 auto; padding: 16px; }
+.banner { background: var(--banner-bg); color: var(--banner-text); border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-bottom: 12px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+h1 { font-size: 18px; margin: 0 0 2px; }
+.sub { color: var(--muted); font-size: 13px; }
+.price { font-size: 26px; font-weight: 650; margin-top: 8px; }
+.chg { font-size: 14px; margin-left: 6px; }
+.chg.neg { color: var(--warn); } .chg.pos { color: var(--ok); }
+.placeholder { background: var(--neutral-bg); border: 1px dashed var(--line); color: var(--muted); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+h2 { font-size: 16px; margin: 0 0 4px; }
+.summary { font-size: 14px; margin: 4px 0 10px; }
+.ev { border-top: 1px solid var(--line); padding: 10px 0; }
+.ev:first-of-type { border-top: 0; }
+.ev .d { font-size: 12px; color: var(--muted); }
+.ev .t { font-weight: 600; margin: 2px 0; }
+.ev.neutral .t::before { content: "• "; color: var(--muted); }
+.ev.neg .t::before { content: "• "; color: var(--warn); }
+.src { font-size: 13px; color: var(--muted); margin-top: 3px; }
+.src a { color: var(--accent); }
+.unv { font-size: 12px; color: var(--warn); }
+.fresh { font-size: 12px; color: var(--muted); margin-top: 8px; }
+.disc { font-size: 12px; color: var(--muted); margin-top: 8px; border-top: 1px solid var(--line); padding-top: 8px; }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+label { font-size: 13px; color: var(--muted); }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.chart { width: 100%; height: 120px; display: block; }
+.notif { background: var(--neutral-bg); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+.notif b { display: block; font-size: 12px; color: var(--muted); font-weight: 500; margin-bottom: 2px; }
+.btns { display: flex; gap: 8px; margin-top: 8px; }
+.btn { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--accent); cursor: default; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="banner"><b>МАКЕТ.</b> События взяты из заголовков СМИ и пресс-релизов, первоисточники раскрытия не проверены. Цены Мосбиржи только для демонстрации. Это не рекомендация и не оценка надёжности.</div>
+
+  <div class="card">
+    <h1>МГКЛ-001Р-07</h1>
+    <div class="sub">RU000A10ATC4 · биржевая облигация</div>
+    <div class="price"><span id="price">—</span> % <span id="chg" class="chg"></span></div>
+    <svg id="chart" class="chart" viewBox="0 0 360 120" preserveAspectRatio="none" role="img" aria-label="График цены облигации"></svg>
+    <label for="asof">Дата просмотра: <b id="asofLabel"></b></label>
+    <input id="asof" type="range" min="0" max="0" step="1" value="0">
+  </div>
+
+  <div class="card">
+    <div class="placeholder">Здесь остаётся существующий блок страницы облигации: «Оценка облигации» (у МГКЛ сейчас «Низкая») и «Информация о выпуске». Под оценкой ссылка «Почему такая оценка?» раскрывает блок ниже: из каких событий складывается картина. Входы оценки медленные (рейтинги, отчётность), наши события и цена быстрее.</div>
+  </div>
+
+  <div class="card" id="block">
+    <h2>События эмитента</h2>
+    <div class="summary" id="summary"></div>
+    <div id="events"></div>
+    <div class="btns"><span class="btn">Все источники</span><span class="btn">Как это считается</span></div>
+    <div class="fresh" id="fresh"></div>
+    <div class="disc">Информация о публичных событиях, не является индивидуальной инвестиционной рекомендацией. Не является кредитным рейтингом.</div>
+  </div>
+
+  <div class="card">
+    <h2>Уведомление на эту дату</h2>
+    <div class="notif" id="notif"></div>
+  </div>
+</div>
+
+<script>
+// Цены: чистая цена, % от номинала, дневные закрытия Мосбиржи (ISS), выбранные точки. Между точками линия условная.
+const PRICES = [["2026-08-25",108.48],["2026-08-31",105.55],["2026-09-01",90.5],["2026-09-02",84.21],["2026-09-03",93.19],["2026-09-04",96.49],["2026-09-07",94.2],["2026-09-10",90.02],["2026-09-11",84.79],["2026-09-14",79.24],["2026-09-18",79.47],["2026-09-25",81.6],["2026-10-14",82.22],["2026-10-23",87.53],["2026-10-26",78.46],["2026-10-27",68.31],["2026-10-29",55.43],["2026-10-30",31.56],["2026-11-03",11.36],["2026-11-10",6.67],["2026-11-17",4.1],["2026-11-20",4.59]];
+// События: заголовки источников, не дословные цитаты документов. В рабочей версии здесь дословная цитата из документа.
+const EVENTS = [
+ {d:"2026-09-01", kind:"neg", t:"Владельцы облигаций обратились в Банк России по вопросу качества проверки отчётности эмитента", s:"Mail.ru Финансы", q:"Облигации МГКЛ теряли до 30% на фоне жалобы инвесторов в ЦБ на аудит", u:"https://finance.mail.ru/article/obligatsii-mgkl-teryali-do-30-na-fone-zhalobyi-investorov-v-tsb-na-audit-69225565/",
+  n:"1 сентября владельцы облигаций обратились в Банк России по вопросу качества проверки отчётности МГКЛ. Цена облигации 001Р-07 за день изменилась на −14%."},
+ {d:"2026-09-07", kind:"neutral", t:"Эмитент объявил о выкупе своих облигаций", s:"ProGorodChelny", q:"Мосгорломбард начнет выкуп облигаций с 7 сентября", u:"https://progorodchelny.ru/economics/view/mosgorlombard-nacnet-vykup-obligacij-s-7-sentabra",
+  n:"МГКЛ объявил выкуп своих облигаций с 7 сентября."},
+ {d:"2026-09-11", kind:"neg", t:"Рейтинговое агентство понизило кредитный рейтинг эмитента", s:"Сообщения в соцсетях (первоисточник агентства не проверен)", q:"Эксперт РА понизил рейтинг МГКЛ (уровни в источниках расходятся)", u:"",
+  n:"11 сентября, по сообщениям, Эксперт РА понизил кредитный рейтинг МГКЛ. Первоисточник проверяется."},
+ {d:"2026-10-30", kind:"neg", t:"Эмитент не выплатил купон по облигациям", s:"РБК", q:"МГКЛ допустил технический дефолт по облигациям: цены на облигации упали на 43%", u:"https://amp.rbc.ru/rbcnews/quote/30/10/2026/6ae445de9a79475890bdc041",
+  n:"30 октября сообщено о неисполнении обязательства по выплате купона по облигациям серии 001Р-07 (около 24,7 млн ₽)."},
+ {d:"2026-11-03", kind:"neutral", t:"Мосбиржа переводит облигации эмитента в сектор повышенного инвестиционного риска", s:"Ведомости", q:"Мосбиржа включит облигации МГКЛ в сектор повышенного риска", u:"https://www.vedomosti.ru/finance/news/2026/11/03/1242511-obligatsii-mgkl",
+  n:"Мосбиржа сообщила о переводе облигаций МГКЛ в сектор повышенного инвестиционного риска (с 5 ноября)."},
+ {d:"2026-11-17", kind:"neg", t:"Рейтинговое агентство НРА понизило рейтинг эмитента до уровня D", s:"НРА, пресс-релиз", q:"Понижение рейтинга МГКЛ до D из-за неисполнения обязательств по купону 001Р-07", u:"https://www.ra-national.ru/press_release/mgkl/46382/",
+  n:"17 ноября НРА сообщило о понижении рейтинга МГКЛ до уровня D в связи с неисполнением обязательств по купону."}
+];
+const $ = id => document.getElementById(id);
+const ru = d => { const [y,m,dd] = d.split("-"); return `${dd}.${m}.${y}`; };
+const days = []; // все даты ползунка
+let d0 = new Date("2026-08-25"), d1 = new Date("2026-11-20");
+for (let d = new Date(d0); d <= d1; d.setDate(d.getDate()+1)) days.push(d.toISOString().slice(0,10));
+const slider = $("asof"); slider.max = days.length - 1; slider.value = 25; // 19.09 по умолчанию
+function priceAt(date){ let last = PRICES[0]; for (const p of PRICES){ if (p[0] <= date) last = p; else break; } return last; }
+function drawChart(date){
+  const W = 360, H = 120, n = days.length, min = 0, max = 112;
+  const x = dt => (days.indexOf(dt) / (n-1)) * W, y = v => H - ((v-min)/(max-min)) * (H-8) - 4;
+  const pts = PRICES.map(p => `${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(" ");
+  const cur = priceAt(date)[1];
+  let s = `<polyline fill="none" stroke="var(--muted)" stroke-width="1.5" points="${pts}"/>`;
+  for (const e of EVENTS) s += `<circle cx="${x(e.d)}" cy="${y(priceAt(e.d)[1])}" r="${e.d<=date?4:3}" fill="${e.d<=date?(e.kind==='neg'?'var(--warn)':'var(--muted)'):'none'}" stroke="var(--muted)"/>`;
+  s += `<line x1="${x(date)}" x2="${x(date)}" y1="0" y2="${H}" stroke="var(--accent)" stroke-width="1.5"/>`;
+  $("chart").innerHTML = s;
+}
+function render(){
+  const date = days[+slider.value];
+  $("asofLabel").textContent = ru(date);
+  const [pd, pv] = priceAt(date);
+  const prev = PRICES[Math.max(0, PRICES.findIndex(p => p[0] === pd) - 1)][1];
+  $("price").textContent = pv.toFixed(2).replace(".", ",");
+  const ch = pv - prev; const c = $("chg");
+  c.textContent = (ch>=0?"+":"") + ch.toFixed(2).replace(".", ",") + " п.п. с предыдущей точки";
+  c.className = "chg " + (ch<0?"neg":"pos");
+  drawChart(date);
+  const ev = EVENTS.filter(e => e.d <= date).reverse();
+  const neg = ev.filter(e => e.kind === "neg").length;
+  $("summary").textContent = ev.length
+    ? `За последние 12 месяцев найдено событий: ${ev.length}. Из них отмечено как неблагоприятные: ${neg}. Последнее: ${ru(ev[0].d)}.`
+    : "Событий за последние 12 месяцев в проверенных источниках не найдено. Это не гарантия: проверяются только перечисленные источники.";
+  $("events").innerHTML = ev.map(e => `<div class="ev ${e.kind}"><div class="d">${ru(e.d)}</div><div class="t">${e.t}</div>
+    <div class="src">Из источника «${e.s}»: «${e.q}» ${e.u?`<a href="${e.u}" target="_blank" rel="noopener">ссылка</a>`:`<span class="unv">ссылка на первоисточник будет добавлена</span>`}</div></div>`).join("");
+  $("fresh").textContent = `Проверено на ${ru(date)}, 10:00. Источники: сообщения эмитента, СМИ, агентства. Суды: загрузка вручную.`;
+  $("notif").innerHTML = ev.length
+    ? `<b>МГКЛ · ${ru(ev[0].d)}</b>${ev[0].n} <span class="sub">Источник и дата выше. Информация о публичных событиях, не рекомендация.</span>`
+    : `<b>МГКЛ · ${ru(date)}</b>Проверено, новых событий нет.`;
+}
+slider.addEventListener("input", render);
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Радар эмитента: пример карточки</title>
+<style>
+:root{--bg:#eef0f3;--card:#fff;--ink:#1a1a1a;--mute:#6b7280;--line:#e5e7eb;--red:#d92d20;--redbg:#fef3f2;--yel:#b54708;--acc:#ffdd2d}
+@media(prefers-color-scheme:dark){:root{--bg:#111;--card:#1c1c1e;--ink:#f2f2f2;--mute:#9ca3af;--line:#2c2c2e;--redbg:#3a1a17}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,Segoe UI,Roboto,Arial,sans-serif}
+.wrap{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;padding:24px 16px}
+.col{width:100%;max-width:380px}
+h2{font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:0 0 8px}
+.phone{background:var(--card);border-radius:20px;padding:16px;box-shadow:0 2px 12px rgba(0,0,0,.12)}
+.push{display:flex;gap:10px;align-items:flex-start}
+.ico{width:36px;height:36px;border-radius:9px;background:var(--acc);flex:none;display:flex;align-items:center;justify-content:center;font-weight:700}
+.push b{display:block}.push span{color:var(--mute);font-size:14px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--redbg);color:var(--red)}
+.sec{border-top:1px solid var(--line);padding:12px 0}
+.sec:first-of-type{border-top:0}
+.lbl{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+blockquote{margin:6px 0;padding:8px 10px;border-left:3px solid var(--red);background:var(--redbg);border-radius:0 8px 8px 0;font-size:14px}
+a{color:#0a6cff;text-decoration:none}
+.btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.btn{border:1px solid var(--line);border-radius:10px;padding:10px 4px;text-align:center;font-weight:600;background:var(--card);color:var(--ink);font-size:14px}
+.btn.main{background:var(--acc);border-color:var(--acc);color:#1a1a1a}
+.small{font-size:12px;color:var(--mute)}
+.note{max-width:380px;font-size:12px;color:var(--mute);margin:12px auto 0;text-align:center}
+.row{display:flex;justify-content:space-between;gap:8px}
+select{width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="col">
+<h2>1. Push на экране телефона</h2>
+<div class="phone">
+  <div class="push">
+    <div class="ico">Т</div>
+    <div>
+      <b>Пример-Лизинг · <span class="tag">Срочно</span></b>
+      <span>По вашей облигации не пришли проценты. Что известно и что можно сделать.</span>
+      <div class="small" style="margin-top:4px">сейчас</div>
+    </div>
+  </div>
+</div>
+<p class="note">Пример. Эмитент и цифры вымышленные. Реальное сообщение подставляется из загруженного документа.</p>
+</div>
+
+<div class="col">
+<h2>2. Карточка события (по ссылке из push)</h2>
+<div class="phone">
+
+  <div class="sec">
+    <div class="row"><b style="font-size:17px">Облигация «Пример-Лизинг»</b><span class="tag">Срочно</span></div>
+    <div class="small">Облигация — это долг компании перед вами: она обещала платить проценты и вернуть деньги. Она в вашем «Избранном».</div>
+    <div class="small" style="margin-top:4px">«Срочно» значит: событие уже касается ваших денег. Это не значит, что надо немедленно продавать.</div>
+  </div>
+
+  <div class="sec">
+    <div class="lbl">Что случилось</div>
+    <b>Компания не заплатила вам проценты по облигации в срок.</b>
+    <div class="small" style="margin-top:4px">Вот что написала сама компания:</div>
+    <blockquote>«Эмитент не исполнил обязательство по выплате купонного дохода по облигациям в установленный срок»</blockquote>
+    <div class="small">(«эмитент» — компания, выпустившая облигацию; «купонный доход» — проценты по ней.) Сообщение от 24.11.2026, 20:00 · <a href="#">открыть оригинал</a> · текст сверен с оригиналом слово в слово</div>
+  </div>
+
+  <div class="sec">
+    <div class="lbl">Что это значит для вас</div>
+    У вас 2 облигации этой компании, это 7% ваших вложений. Деньги, которые вам должны были прийти, не пришли. Когда компания их заплатит, в сообщении <b>не сказано</b>.
+  </div>
+
+  <div class="sec">
+    <div class="lbl">Как это влияет на вас</div>
+    <b style="color:var(--red)">Плохо для вас.</b> Компания не заплатила в срок: это подтверждает её собственное сообщение выше.<br>
+    <span class="small">Это пересказ документа компании, а не совет вложить или продать. Решение остаётся за вами.</span>
+  </div>
+
+  <div class="sec">
+    <div class="lbl">Как реагировала цена в похожих случаях</div>
+    <div class="small">После первого неисполнения выплаты у 6 других компаний цена за 1 торговый день менялась <b>от −41% до −9%</b> (медиана −35%), за 5 дней <b>от −84% до −4%</b> (5 компаний). Данных мало, у каждого случая свой исход. Часть падения часто случается ещё до сообщения.</div>
+    <div style="margin-top:6px">С момента сообщения цена изменилась на <b style="color:var(--red)">−7%</b> <span class="small">(пример): часть падения рынок уже учёл.</span></div>
+  </div>
+
+  <div class="sec">
+    <div class="lbl">Как менялась цена за 30 дней</div>
+    <svg viewBox="0 0 320 90" width="100%" role="img" aria-label="График цены с отметкой события">
+      <polyline fill="none" stroke="#6b7280" stroke-width="2" points="0,20 40,22 80,21 120,24 160,23 200,26 240,28 270,30 290,62 320,70"/>
+      <line x1="270" y1="5" x2="270" y2="85" stroke="#d92d20" stroke-dasharray="4 3"/>
+      <text x="262" y="14" font-size="10" fill="#d92d20" text-anchor="end">сообщение эмитента</text>
+    </svg>
+    <div class="small">Снимок на момент сообщения. <a href="#">Открыть живой график в приложении</a>. В макете график условный, реальный строим по свечам Мосбиржи.</div>
+  </div>
+
+  <div class="sec">
+    <div class="lbl">Чего мы не знаем</div>
+    <div class="small">Почему компания не заплатила и когда заплатит — в сообщении не написано. Других сообщений от компании за 30 дней нет.</div>
+  </div>
+
+  <div class="sec">
+    <div class="lbl">Что можно сделать</div>
+    <div class="btns">
+      <div class="btn">Купить</div>
+      <div class="btn main">Продать</div>
+      <div class="btn">Подождать</div>
+    </div>
+    <div class="small" style="margin-top:8px">«Продать» и «Купить» откроют обычный экран заявки в Т-Инвестициях: там вы сами выберете количество и вид заявки. Заявку отправляете только вы.</div>
+    <div class="small" style="margin-top:6px">Совет по таким облигациям: покупателей мало, поэтому лучше <b>лимитная заявка</b> — вы сами задаёте минимальную цену, дешевле неё не продастся.</div>
+    <div class="small" style="margin-top:6px">«Подождать» — тоже решение.</div>
+    <div class="small" style="margin-top:6px"><a href="#">Напомнить вечером</a> · <a href="#">Продать автоматически, если цена упадёт ещё</a> · <a href="#">Спросить агента</a></div>
+  </div>
+
+</div>
+<p class="note">Макет, не рабочее приложение. Банк сам решает, как это вписать в приложение и какие формулировки допустимы.</p>
+</div>
+
+<div class="col">
+<h2>3. Вопрос агенту после карточки</h2>
+<div class="phone">
+  <div style="background:var(--bg);border-radius:12px;padding:8px 10px;margin-left:40px">Объясни проще: что мне теперь делать?</div>
+  <div style="border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 40px 0 0">
+    Компания должна была заплатить вам проценты и не заплатила в срок: так она сама написала <span class="small">(цитата выше)</span>.
+    Когда заплатит, в сообщении не сказано. Выбор такой: продать сейчас, подождать новых сообщений компании или ничего не менять.
+    Выбор за вами. Если решите продать, помните про лимитную заявку.
+    <div class="small" style="margin-top:6px">Ответ построен только по сообщению компании и данным карточки. Чего в них нет, агент не додумывает.</div>
+  </div>
+  <div style="background:var(--bg);border-radius:12px;padding:8px 10px;margin:8px 0 0 40px">А она заплатит?</div>
+  <div style="border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 40px 0 0">
+    Этого в сообщении нет, поэтому сказать не могу. Могу показать, когда компания обязана раскрыть следующее сообщение, и напомнить вам.
+  </div>
+</div>
+<p class="note">Пример диалога. На демо 2–3 заготовленных вопроса с реальными ответами по документу.</p>
+</div>
+
+<div class="col">
+<h2>4. Отчёт «Мои сигналы»</h2>
+<div class="phone">
+  <div class="sec">
+    <div class="lbl">За 30 дней (пример)</div>
+    Пришло сигналов: <b>3</b> (1 «Срочно», 1 «Внимание», 1 «К сведению»).<br>
+    Вы действовали по: <b>1</b>. Выбрали «подождать»: <b>2</b>.
+  </div>
+  <div class="sec">
+    <div class="lbl">Что получилось (ретро, на разобранных случаях)</div>
+    Для облигаций, которые потом обвалились (16 из 163 в выборке), за ~14 месяцев: держать — около <b>−63%</b>; продать половину при падении цены на 15% — около <b>−38%</b>; продать всё при падении на 25% — около <b>−29%</b>.<br>
+    Для остальных бумаг разницы почти нет: около <b>+18%</b> в обоих случаях. Депозит за тот же срок: около <b>+19%</b>.
+    <div class="small" style="margin-top:4px">Ретро-тест, не обещание: купоны условные (16% годовых), депозит условный, пороги выбраны после просмотра этих данных, в тонком рынке продать по закрытию не всегда удаётся. Наблюдений мало. Расчёт: analysis/raschet_24-11.md.</div>
+  </div>
+  <div class="sec">
+    <div class="lbl">Ложные тревоги</div>
+    <div class="small">«Внимание» по другой облигации не подтвердилось: падение остановилось. Мы показываем и такие случаи. «Ничего не делать» тоже решение, оно считается в отчёте.</div>
+  </div>
+</div>
+<p class="note">Макет. Числа ретро-теста посчитаны по случайной выборке 300 облигаций; «3 сигнала за 30 дней» выше только пример.</p>
+</div>
+
+</div>
+</body>
+</html>

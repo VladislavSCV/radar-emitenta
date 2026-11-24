@@ -1,0 +1,19 @@
+# секреты и окружение
+.env
+*.env
+!.env.example
+
+# мусор
+*:Zone.Identifier
+*.Zone.Identifier
+__pycache__/
+*.pyc
+
+# сырые данные прототипа
+prototype/data/raw/
+
+# материалы организаторов (17 МБ) и копии, которые уже есть в .md
+презентация_mcp.pptx
+materialy_sprint4.zip
+project.docx
+project_21-11.docx
