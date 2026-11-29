@@ -2,3 +2,12 @@
 __pycache__/
 *.pyc
 data/raw/
+ui/cards.json
+docs/eval_latest.json
+.pytest_cache/
+.venv/
+node_modules/
+public_demo/
+certs/*.cer
+certs/*.crt
+certs/*.pem

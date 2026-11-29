@@ -3,270 +3,279 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Радар эмитента: прототип интерфейса</title>
+<title>Радар эмитента · Пульс</title>
 <style>
-:root{--bg:#eef0f3;--card:#fff;--ink:#1a1a1a;--mute:#5b6270;--line:#e0e3e8;--red:#c4271b;--redbg:#fef3f2;--yel:#9a4a05;--yelbg:#fff7e6;--inf:#175cd3;--infbg:#eff6ff;--acc:#ffdd2d;--link:#0a5fd6;--chat:#eef0f3}
-@media(prefers-color-scheme:dark){:root{--bg:#111;--card:#1c1c1e;--ink:#f2f2f2;--mute:#a1a8b5;--line:#2c2c2e;--red:#ff6b5e;--redbg:#3a1a17;--yel:#f5a847;--yelbg:#3a2a10;--inf:#7ab0ff;--infbg:#16253d;--link:#7ab0ff;--chat:#2a2a2d}}
+:root{
+  --bg:#f0f0f2;--card:#fff;--ink:#1a1a1a;--mute:#6b6b73;--line:#e4e4e8;
+  --link:#1771e6;--acc:#ffdd2d;--accink:#1a1a1a;--red:#e31227;--yel:#9a6700;--soft:#f5f5f7;
+  --nav:#fff;--chip:#f5f5f7;
+}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-.app{max-width:380px;margin:0 auto;padding:12px 8px 24px}
-.proto{font-size:12px;color:var(--mute);text-align:center;margin:0 0 8px}
-.switch,.tabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
-.switch label{font-size:12px;color:var(--mute);width:100%}
-button{font:inherit;color:inherit;cursor:pointer}
-.chip{flex:1;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 4px;font-size:13px;min-height:36px}
-.chip[aria-pressed=true],.tab[aria-selected=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
-.tab{flex:1;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 2px;font-size:12px;min-height:40px}
-:focus-visible{outline:3px solid #0a6cff;outline-offset:2px}
-.phone{background:var(--card);border-radius:20px;padding:16px;box-shadow:0 2px 12px rgba(0,0,0,.12)}
-h1,h2,h3{margin:0}
-.push{display:flex;gap:10px;align-items:flex-start}
-.ico{width:36px;height:36px;border-radius:9px;background:var(--acc);color:#1a1a1a;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700}
-.push b{display:block}.push span.t{color:var(--mute);font-size:14px}
-.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px}
-.tag.red{background:var(--redbg);color:var(--red)}.tag.yellow{background:var(--yelbg);color:var(--yel)}.tag.info{background:var(--infbg);color:var(--inf)}
-.warnbadge{display:block;margin:0 0 10px;padding:8px 10px;border:2px solid var(--yel);background:var(--yelbg);color:var(--yel);border-radius:10px;font-weight:600;font-size:14px}
-.warnbadge ul{margin:4px 0 0;padding-left:18px;font-weight:400}
-.sec{border-top:1px solid var(--line);padding:12px 0}
-.sec:first-child{border-top:0;padding-top:0}
-.lbl{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
-blockquote{margin:6px 0;padding:8px 10px;border-left:3px solid var(--red);background:var(--redbg);border-radius:0 8px 8px 0;font-size:14px}
-blockquote.unv{border-left:3px dashed var(--yel);background:transparent;font-style:italic;color:var(--mute)}
-a{color:var(--link)}
-.btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
-.btn{border:1px solid var(--line);border-radius:10px;padding:10px 4px;text-align:center;font-weight:600;background:var(--card);min-height:44px}
-.btn.main{background:var(--acc);border-color:var(--acc);color:#1a1a1a}
-.small{font-size:13px;color:var(--mute)}
-.row{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
-.linkbtn{background:none;border:0;padding:6px 0;color:var(--link);text-decoration:underline;font-size:13px;min-height:32px;text-align:left}
-.links{display:flex;flex-direction:column;margin-top:4px}
-.disc{font-size:12px;color:var(--mute);text-align:center;margin:12px 4px 0}
-.q{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 10px;margin:6px 0;min-height:40px}
-.me{background:var(--chat);border-radius:12px;padding:8px 10px;margin:8px 0 0 40px}
-.ai{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 40px 0 0}
-.back{margin-bottom:8px}
-table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-top:1px solid var(--line);padding:4px 2px;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600}
-td.n,th.n{text-align:right;white-space:nowrap}
-svg text{fill:currentColor}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+button{font:inherit;cursor:pointer}
+.topbar{background:#fff;border-bottom:1px solid var(--line);padding:10px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:-.02em}
+.topbar nav{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.topbar nav b{color:var(--ink)}
+.subnav{background:#fff;border-bottom:1px solid var(--line);padding:8px 20px;display:flex;gap:14px;font-size:13px;color:var(--mute);overflow:auto}
+.subnav .on{color:var(--ink);font-weight:700;border-bottom:2px solid var(--acc);padding-bottom:6px}
+.wrap{max-width:1100px;margin:0 auto;padding:16px;display:grid;grid-template-columns:1fr 300px;gap:16px}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.screen{display:none}.screen.on{display:block}
+/* PUSH phone */
+.push-stage{min-height:70vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.phone{width:min(360px,100%);background:#111;border-radius:28px;padding:14px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.phone-notch{height:18px}
+.push-card{background:#2a2a2c;color:#f2f2f2;border-radius:16px;padding:12px;cursor:pointer;border:0;width:100%;text-align:left}
+.push-card .row{display:flex;gap:10px;align-items:flex-start}
+.push-card .ico{width:34px;height:34px;border-radius:8px;background:var(--acc);color:#111;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.push-card b{display:block;font-size:13px}
+.push-card span{display:block;font-size:13px;color:#cfcfd4;margin-top:2px}
+.push-card small{color:#8e8e93;font-size:11px}
+.hint{text-align:center;color:var(--mute);font-size:13px;margin-top:14px;max-width:360px}
+.flow{max-width:720px;margin:0 auto 8px;padding:0 16px;font-size:12px;color:var(--mute)}
+.flow b{color:var(--ink)}
+/* Post */
+.card{background:var(--card);border-radius:16px;padding:20px 22px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.author{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.ava{width:40px;height:40px;border-radius:50%;background:linear-gradient(145deg,#ffdd2d,#f0c000);display:flex;align-items:center;justify-content:center;font-weight:800}
+.author .name{font-weight:700}
+.author .meta{font-size:12px;color:var(--mute)}
+.badge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:700;vertical-align:middle}
+.badge.red{background:#fde8ea;color:var(--red)}.badge.yellow{background:#fff6d9;color:var(--yel)}.badge.info{background:#eaf3ff;color:#175cd3}
+h1{font-size:28px;line-height:1.2;margin:0 0 14px;letter-spacing:-.02em}
+.hero{height:180px;border-radius:14px;background:linear-gradient(135deg,#0b1f3a,#1a4b8c 45%,#5ac8fa);margin:0 0 16px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 70% 40%,rgba(255,221,45,.35),transparent 45%)}
+.lead{font-weight:700;font-size:17px;margin:0 0 14px}
+.section{margin:18px 0}
+.section h2{font-size:18px;margin:0 0 8px}
+.quote{margin:10px 0;padding:12px 14px;border-left:3px solid var(--acc);background:var(--soft);border-radius:0 10px 10px 0}
+.callout{background:var(--soft);border-radius:12px;padding:14px;margin:16px 0}
+.callout b{display:block;margin-bottom:6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.chip{display:flex;align-items:center;gap:8px;background:var(--chip);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-width:140px;text-decoration:none;color:inherit}
+.chip .dot{width:28px;height:28px;border-radius:50%;background:#111;color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+.chip .p{font-size:12px;color:var(--mute)}
+.chip .up{color:#0a7a32}.chip .dn{color:var(--red)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.btn{border:0;border-radius:12px;padding:11px 14px;font-weight:700;min-height:42px}
+.btn.main{background:var(--acc);color:var(--accink)}
+.btn.ghost{background:#fff;border:1px solid var(--line)}
+.social{display:flex;gap:16px;color:var(--mute);font-size:13px;margin:8px 0 4px;align-items:center}
+.social button{background:none;border:0;color:inherit;padding:0}
+.disc{font-size:12px;color:var(--mute);margin-top:8px}
+.comments{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.comments h3{margin:0 0 10px;font-size:16px}
+.cinput{display:flex;gap:8px;margin-bottom:12px}
+.cinput input{flex:1;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--soft)}
+.comment{display:flex;gap:8px;margin:10px 0}
+.comment .bubble{background:var(--soft);border-radius:12px;padding:10px 12px;flex:1;font-size:13px}
+.comment .bubble b{display:block;margin-bottom:2px}
+.side .card{margin-bottom:12px}
+.side .sub{font-size:12px;color:var(--mute);margin:0 0 10px}
+.side .more{display:block;padding:10px 0;border-top:1px solid var(--line);font-size:13px;color:inherit;text-decoration:none}
+.side .more span{display:block;color:var(--mute);font-size:11px;margin-bottom:2px}
+.back{border:0;background:none;color:var(--link);padding:0 0 10px;font-weight:600}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#323236;color:#fff;padding:10px 14px;border-radius:12px;font-size:13px;opacity:0;transition:.2s;z-index:20}
+.toast.show{opacity:1}
+.picker{max-width:720px;margin:0 auto;padding:8px 16px 0;display:flex;gap:8px;flex-wrap:wrap}
+.picker button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:12px}
+.picker button.on{background:#111;color:#fff;border-color:#111}
+.muted{color:var(--mute);font-size:13px}
+.list{margin:0;padding-left:18px}
+.list li{margin:4px 0}
 </style>
 </head>
 <body>
-<main class="app">
-<p class="proto">ПРОТОТИП. Эмитент «Пример-Лизинг» и все цифры карточек вымышленные.</p>
-<div class="switch" role="group" aria-label="Пример карточки"><label>Пример карточки</label>
-<button class="chip" data-card="red" aria-pressed="true">Срочно</button>
-<button class="chip" data-card="yellow" aria-pressed="false">Внимание</button>
-<button class="chip" data-card="info" aria-pressed="false">К сведению</button></div>
-<div class="tabs" role="tablist" aria-label="Экраны">
-<button class="tab" role="tab" data-screen="push" aria-selected="true">1 Push</button>
-<button class="tab" role="tab" data-screen="card" aria-selected="false">2 Карточка</button>
-<button class="tab" role="tab" data-screen="ask" aria-selected="false">3 Вопрос</button>
-<button class="tab" role="tab" data-screen="report" aria-selected="false">4 Сигналы</button></div>
-<div id="screen" class="phone" role="tabpanel" tabindex="-1"></div>
-<p class="disc" id="disc">Это пересказ документа компании, не индивидуальная инвестиционная рекомендация.</p>
-</main>
+<div class="flow" id="flowline">Цепочка: <b>API / MCP песочницы</b> → нейронка (событие + цитата) → код (аффектит?) → <b>пуш</b> → <b>пост Пульса</b></div>
+<div class="picker" id="picker"></div>
 
-<script type="application/json" id="cards-data">
-[
-{"issuer_name":"Пример-Лизинг","instrument_name":"Облигация «Пример-Лизинг» (пример)","level":"red","event_type":"Неисполнение обязательства по купону",
-"headline":"По вашей облигации не пришли проценты.",
-"what_happened":"Компания не заплатила вам проценты по облигации в срок.",
-"source_text":"Эмитент не исполнил обязательство по выплате купонного дохода по облигациям в установленный срок. Причины и сроки исполнения не указаны.",
-"quote":"Эмитент не исполнил обязательство по выплате купонного дохода по облигациям в установленный срок","quote_position":{"start":0,"end":96},
-"source_url":"#","source_date":"2026-11-24","unknown":["Почему компания не заплатила.","Когда компания заплатит: в сообщении не написано.","Других сообщений от компании за 30 дней нет (проверено 24.11.2026)."],
-"deadline":null,"verified":true,"warnings":[],
-"position_text":"У вас 2 облигации этой компании, это 7% ваших вложений (пример, данные на 24.11.2026). Деньги, которые должны были прийти, не пришли.",
-"impact":{"direction":"negative","text":"Плохо для вас. Компания не заплатила в срок: это подтверждает её собственное сообщение."},
-"reaction_text":{"d1":"от −41% до −9%, медиана −35% (n = 6 эмитентов)","d5":"от −84% до −4%, медиана −60% (n = 5)","note":"Ретро-тест на первых неисполнениях, данные Мосбиржи по 21.11.2026. Данных мало, у каждого случая свой исход. Часть падения часто случается ещё до сообщения (в 4 случаях из 6 цена упала на 27–58% заранее).","since":"−7% (пример, на 24.11.2026)"},
-"price_series":{"values":[100,100.4,100.2,100.6,100.5,100.9,100.7,100.8,100.4,100.2,100,99.8,99.9,99.5,99.3,99.4,99.0,98.8,98.9,98.5,98.2,98.0,97.6,97.4,97.2,96.9,96.4,95.0,93.2,92.5],"event_index":27,"label":"сообщение эмитента","as_of":"24.11.2026"}},
-{"issuer_name":"Пример-Лизинг","instrument_name":"Облигация «Пример-Лизинг» (пример)","level":"yellow","event_type":"Собрание держателей облигаций",
-"headline":"Компания предлагает изменить условия вашей облигации.",
-"what_happened":"Компания созывает собрание владельцев облигаций, чтобы изменить срок выплаты.",
-"source_text":"Эмитент сообщает о проведении общего собрания владельцев облигаций 12.12.2026 по вопросу изменения порядка и сроков выплаты.",
-"quote":"общего собрания владельцев облигаций 12.12.2026 по вопросу переноса сроков выплаты","quote_position":{"start":40,"end":120},
-"source_url":"#","source_date":"2026-11-24","unknown":["Что именно предложат владельцам: подробностей в сообщении нет.","Как проголосуют остальные владельцы."],
-"deadline":"2026-12-12","verified":false,"warnings":["Цитата не совпала с текстом документа слово в слово: код пометил карточку как непроверенную."],
-"position_text":"У вас 2 облигации этой компании, это 7% ваших вложений (пример, данные на 24.11.2026).",
-"impact":{"direction":"neutral","text":"Пока неясно: решение зависит от того, что предложат владельцам."},
-"reaction_text":null,
-"price_series":{"values":[100,100.2,100.1,100.3,100.2,100.4,100.1,100.0,99.9,100.1,100.2,100.0,99.8,99.9,99.7,99.8,99.6,99.7,99.5,99.6,99.4,99.5,99.3,99.4,99.2,99.3,99.1,99.2,98.4,98.0],"event_index":27,"label":"сообщение эмитента","as_of":"24.11.2026"}},
-{"issuer_name":"Пример-Лизинг","instrument_name":"Облигация «Пример-Лизинг» (пример)","level":"info","event_type":"Купон выплачен",
-"headline":"Проценты по вашей облигации выплачены.",
-"what_happened":"Компания выплатила проценты по облигации в срок.",
-"source_text":"Эмитент исполнил обязательство по выплате купонного дохода по облигациям серии 001Р в полном объёме.",
-"quote":"исполнил обязательство по выплате купонного дохода по облигациям серии 001Р в полном объёме","quote_position":{"start":8,"end":99},
-"source_url":"#","source_date":"2026-11-24","unknown":["Будут ли следующие выплаты в срок: в сообщении этого нет."],
-"deadline":"2027-02-24","verified":true,"warnings":[],
-"position_text":"У вас 2 облигации этой компании, это 7% ваших вложений (пример, данные на 24.11.2026).",
-"impact":{"direction":"positive","text":"Хорошо для вас: обещанные проценты получены. Следующая выплата по графику 24.02.2027 (из условий выпуска, пример)."},
-"reaction_text":null,
-"price_series":{"values":[100,100.1,100.2,100.1,100.3,100.2,100.4,100.3,100.2,100.4,100.5,100.4,100.3,100.5,100.6,100.5,100.4,100.6,100.5,100.7,100.6,100.5,100.7,100.6,100.8,100.7,100.6,100.7,100.8,100.9],"event_index":27,"label":"сообщение эмитента","as_of":"24.11.2026"}}
-]
-</script>
+<section class="screen on" id="screen-push">
+  <div class="push-stage">
+    <div>
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <button class="push-card" id="push-card" type="button">
+          <div class="row">
+            <div class="ico">Т</div>
+            <div>
+              <b id="push-title">Радар эмитента</b>
+              <span id="push-body">Загрузка…</span>
+              <small>сейчас · Т‑Инвестиции</small>
+            </div>
+          </div>
+        </button>
+      </div>
+      <p class="hint">Пуш только если событие <b>аффектит</b> держателя (проверенная цитата + красный/жёлтый). Нажмите на уведомление → пост в Пульсе.</p>
+    </div>
+  </div>
+</section>
 
+<section class="screen" id="screen-post">
+  <div class="topbar">
+    <div class="brand">Т‑Инвестиции</div>
+    <nav><span>Портфель</span><span>Каталог</span><b>Пульс</b><span>Аналитика</span><span>Скринер</span></nav>
+  </div>
+  <div class="subnav"><span class="on">Пост</span><span>Лента</span><span>Профиль автора</span></div>
+  <div class="wrap">
+    <main class="card" id="post">
+      <button class="back" id="back-push" type="button">← к пушу</button>
+      <div class="author">
+        <div class="ava">Р</div>
+        <div>
+          <div class="name">Радар эмитента <span class="badge" id="lvl">Срочно</span></div>
+          <div class="meta" id="when">—</div>
+        </div>
+      </div>
+      <h1 id="title">—</h1>
+      <div class="hero" aria-hidden="true"></div>
+      <p class="lead" id="lead">—</p>
+      <div class="section">
+        <h2>Что случилось</h2>
+        <p id="what">—</p>
+        <div class="quote" id="quote">—</div>
+        <p class="muted" id="quote-meta">Цитату сверяет код, не нейросеть.</p>
+      </div>
+      <div class="section">
+        <h2>Почему это важно держателю</h2>
+        <p id="why">—</p>
+      </div>
+      <div class="section">
+        <h2>Чего мы не знаем</h2>
+        <ul class="list" id="unknown"></ul>
+      </div>
+      <div class="callout">
+        <b>Удобный следующий шаг</b>
+        <p class="muted" style="margin:0 0 10px">Не наш чат: у Т‑Инвестиций уже есть нейронка. Мы подставляем готовый вопрос про эту бумагу и это событие.</p>
+        <div class="actions">
+          <button class="btn main" id="ask" type="button">Спросить ассистента</button>
+          <button class="btn ghost" id="open-bond" type="button">Открыть бумагу</button>
+        </div>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="social">
+        <button type="button" id="like">♡ Нравится</button>
+        <span>💬 2</span>
+        <span>↗</span>
+      </div>
+      <p class="disc">Не индивидуальная инвестиционная рекомендация. Данные цены — песочница T‑Invest API/MCP.</p>
+      <div class="comments">
+        <h3>Комментарии</h3>
+        <div class="cinput"><div class="ava" style="width:32px;height:32px;font-size:12px">В</div><input placeholder="Ваш комментарий…" disabled></div>
+        <div class="comment"><div class="ava" style="width:28px;height:28px;font-size:11px">И</div><div class="bubble"><b>Инвестор_ВДО</b>Наконец ссылка на бумагу прямо в посте — сразу открыл график.</div></div>
+        <div class="comment"><div class="ava" style="width:28px;height:28px;font-size:11px">Н</div><div class="bubble"><b>hold_bonds</b>Пуш короткий, а детали в Пульсе. Ассистенту кинул готовый вопрос — удобно.</div></div>
+      </div>
+    </main>
+    <aside class="side">
+      <div class="card">
+        <div class="author" style="margin:0">
+          <div class="ava">Р</div>
+          <div><div class="name">Радар эмитента</div><div class="meta">События по бумагам из Избранного</div></div>
+        </div>
+        <p class="sub">Пишем только если событие аффектит. Цитата проверена. MCP/песочница — цены и события облигаций.</p>
+        <button class="btn ghost" style="width:100%" type="button" disabled>Вы подписаны</button>
+      </div>
+      <div class="card">
+        <b>Ещё от автора</b>
+        <a class="more" href="#"><span>сегодня</span>Как читаем раскрытие: цитата → уровень → пуш</a>
+        <a class="more" href="#"><span>вчера</span>Что такое код TD в API облигаций</a>
+        <a class="more" href="#"><span>27.11</span>Почему не парсим e-disclosure</a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
 <script>
 (function(){
 "use strict";
-var REQUIRED=["issuer_name","instrument_name","level","event_type","headline","what_happened","quote","quote_position","source_url","source_date","unknown","deadline","verified","warnings"];
-var LEVELS={red:{t:"Срочно",d:"«Срочно» значит: событие уже касается ваших денег. Это не значит, что надо немедленно продавать."},
- yellow:{t:"Внимание",d:"«Внимание» значит: стоит посмотреть, но срочных действий может не требоваться."},
- info:{t:"К сведению",d:"«К сведению» значит: ничего делать не нужно, просто информация о вашей бумаге."}};
-var cards=[],cur=0,screen="push",sub=null;
-var $=function(s){return document.querySelector(s)};
-function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
-function add(p){for(var i=1;i<arguments.length;i++){if(arguments[i]!=null)p.appendChild(typeof arguments[i]==="string"?document.createTextNode(arguments[i]):arguments[i])}return p}
-function fmtDate(s){if(!s)return"";var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);return m?m[3]+"."+m[2]+"."+m[1]:s}
-function sec(lbl){var s=el("div","sec");if(lbl)s.appendChild(el("div","lbl",lbl));return s}
-function tag(level){var l=LEVELS[level]||LEVELS.info;return el("span","tag "+level,l.t)}
-
-function validate(c){
- var miss=REQUIRED.filter(function(k){return !(k in c)});
- if(miss.length)throw new Error("нет полей: "+miss.join(", "));
- if(!LEVELS[c.level])throw new Error("level: "+c.level);
- return c}
-// дословность проверяет код: цитата должна совпасть с фрагментом source_text
-function quoteOk(c){
- if(!c.source_text||!c.quote_position)return false;
- return c.source_text.slice(c.quote_position.start,c.quote_position.end)===c.quote}
-function isUnverified(c){return c.verified===false||(c.warnings&&c.warnings.length>0)||!quoteOk(c)}
-
-function chart(ps){
- var W=320,H=90,v=ps.values,mn=Math.min.apply(null,v),mx=Math.max.apply(null,v),pad=(mx-mn)||1;
- var X=function(i){return i*(W-4)/(v.length-1)+2},Y=function(x){return 12+(mx-x)/pad*62};
- var ns="http://www.w3.org/2000/svg",s=document.createElementNS(ns,"svg");
- s.setAttribute("viewBox","0 0 "+W+" "+H);s.setAttribute("width","100%");s.setAttribute("role","img");
- s.setAttribute("aria-label","График цены за 30 дней с отметкой: "+ps.label+". Цена от "+v[0]+" до "+v[v.length-1]+" % номинала, на "+ps.as_of);
- var pl=document.createElementNS(ns,"polyline");pl.setAttribute("fill","none");pl.setAttribute("stroke","currentColor");pl.setAttribute("stroke-width","2");
- pl.setAttribute("points",v.map(function(y,i){return X(i).toFixed(1)+","+Y(y).toFixed(1)}).join(" "));s.appendChild(pl);
- var x=X(ps.event_index),ln=document.createElementNS(ns,"line");
- [["x1",x],["x2",x],["y1",4],["y2",86],["stroke","#d92d20"],["stroke-dasharray","4 3"]].forEach(function(a){ln.setAttribute(a[0],a[1])});s.appendChild(ln);
- var t=document.createElementNS(ns,"text");t.setAttribute("x",x-6);t.setAttribute("y",12);t.setAttribute("font-size","10");t.setAttribute("text-anchor","end");t.setAttribute("fill","#d92d20");t.style.fill="#d92d20";t.textContent=ps.label;s.appendChild(t);
- return s}
-
-function renderPush(c,root){
- var p=el("div","push");p.appendChild(el("div","ico","Т"));
- var d=el("div");var b=el("b");add(b,c.issuer_name+" · ",tag(c.level));
- add(d,b,el("span","t",c.headline+" "+(c.level==="info"?"":"Что известно и что можно сделать.")));
- d.appendChild(el("div","small","сейчас"));p.appendChild(d);root.appendChild(p);
- var sp=sec();sp.style.marginTop="12px";
- sp.appendChild(el("div","small","Пример push на экране телефона. Нажмите «2 Карточка» или кнопку ниже: так откроется ссылка из push."));
- var bt=el("button","btn main","Открыть карточку");bt.style.width="100%";bt.style.marginTop="8px";bt.onclick=function(){go("card")};sp.appendChild(bt);root.appendChild(sp)}
-
-function renderCard(c,root){
- var unv=isUnverified(c);
- if(unv){var w=el("div","warnbadge","Не проверено");w.setAttribute("role","alert");
-  var ul=el("ul");(c.warnings.length?c.warnings:["Дословность цитаты не подтверждена."]).forEach(function(x){ul.appendChild(el("li",null,x))});
-  w.appendChild(ul);w.appendChild(el("div","small","Сверьте с оригиналом по ссылке ниже, прежде чем делать выводы."));root.appendChild(w)}
- var s=sec(),r=el("div","row");r.appendChild(el("b",null,c.instrument_name));r.lastChild.style.fontSize="17px";r.appendChild(tag(c.level));s.appendChild(r);
- s.appendChild(el("div","small","Облигация — это долг компании перед вами: она обещала платить проценты и вернуть деньги. Она в вашем «Избранном». Тип события: "+c.event_type+"."));
- s.appendChild(el("div","small",LEVELS[c.level].d));
- if(c.level==="red")s.lastChild.style.marginTop="4px";root.appendChild(s);
-
- s=sec("Что случилось");
- s.appendChild(el("b",null,c.what_happened));
- if(unv){s.appendChild(el("div","small","Цитата ниже не проверена и может быть неточной:"));
-  var q=el("blockquote","unv","«"+c.quote+"»");s.appendChild(q)}
- else{var m=el("div","small","Вот что написала сама компания:");m.style.marginTop="4px";s.appendChild(m);s.appendChild(el("blockquote",null,"«"+c.quote+"»"))}
- var f=el("div","small");add(f,"(«эмитент» — компания, выпустившая облигацию.) Сообщение от "+fmtDate(c.source_date)+" · ");
- var a=el("a",null,"открыть оригинал");a.href=c.source_url||"#";f.appendChild(a);
- add(f," · "+(unv?"текст НЕ сверен с оригиналом":"текст сверен с оригиналом слово в слово"));s.appendChild(f);root.appendChild(s);
-
- s=sec("Что это значит для вас");
- add(s,c.position_text||"Данных о вашей позиции нет.");
- if(c.deadline)s.appendChild(el("div","small","Важная дата: "+fmtDate(c.deadline)+"."));
- else if(c.level!=="info")s.appendChild(el("div","small","Срок в сообщении не указан."));
- root.appendChild(s);
-
- if(c.impact){s=sec("Как это влияет на вас");var col=c.impact.direction==="negative"?"var(--red)":"inherit";
-  var bb=el("b",null,c.impact.text);bb.style.color=col;s.appendChild(bb);
-  s.appendChild(el("div","small","Это пересказ документа компании, а не совет вложить или продать. Решение остаётся за вами."));root.appendChild(s)}
-
- s=sec("Как реагировала цена в похожих случаях");
- if(c.reaction_text){var rt=c.reaction_text;
-  var d=el("div","small");add(d,"После первого неисполнения выплаты у других компаний цена за 1 торговый день менялась ",el("b",null,rt.d1),", за 5 торговых дней ",el("b",null,rt.d5),". "+rt.note);s.appendChild(d);
-  if(rt.since){var d2=el("div");d2.style.marginTop="6px";add(d2,"С момента сообщения цена изменилась на ",el("b",null,rt.since),el("span","small"," — часть падения рынок уже учёл."));s.appendChild(d2)}}
- else s.appendChild(el("div","small","Для событий такого типа мы пока не собрали сравнимых случаев (n = 0 на 24.11.2026), поэтому цифр не показываем."));
- root.appendChild(s);
-
- s=sec("Как менялась цена за 30 дней");
- if(c.price_series){s.appendChild(chart(c.price_series));
-  var cap=el("div","small","Снимок на "+c.price_series.as_of+", цена в % номинала. ");var l=el("a",null,"Открыть живой график в приложении");l.href="#";l.onclick=function(e){e.preventDefault()};cap.appendChild(l);
-  add(cap," График условный (пример).");s.appendChild(cap)}
- else s.appendChild(el("div","small","Снимок графика недоступен. Откройте живой график в приложении."));
- root.appendChild(s);
-
- s=sec("Чего мы не знаем");
- var ul2=el("ul","small");ul2.style.margin="0";ul2.style.paddingLeft="18px";c.unknown.forEach(function(u){ul2.appendChild(el("li",null,u))});s.appendChild(ul2);root.appendChild(s);
-
- s=sec("Что можно сделать");var bs=el("div","btns");
- ["Купить","Продать","Подождать"].forEach(function(n){var b=el("button","btn"+(n==="Продать"&&c.level==="red"?" main":""),n);
-  b.onclick=function(){go(n==="Подождать"?"wait":"order",n)};bs.appendChild(b)});s.appendChild(bs);
- var t1=el("div","small","«Купить» и «Продать» откроют обычный экран заявки в Т-Инвестициях: количество и вид заявки выберете вы. Заявку отправляете только вы.");t1.style.marginTop="8px";s.appendChild(t1);
- var t2=el("div","small");t2.style.marginTop="6px";add(t2,"Подсказка: по таким облигациям покупателей мало, поэтому лучше ",el("b",null,"лимитная заявка"),": вы сами задаёте цену, хуже неё не продастся. «Подождать» — тоже решение.");s.appendChild(t2);
- var ls=el("div","links");
- [["Напомнить вечером","remind"],["Продать автоматически, если цена упадёт ещё","stop"],["Спросить агента","ask"]].forEach(function(x){var b=el("button","linkbtn",x[0]);
-  b.onclick=function(){x[1]==="ask"?go("ask"):go("note",x[0])};ls.appendChild(b)});s.appendChild(ls);root.appendChild(s)}
-
-function renderStub(root,kind){
- var b=el("button","linkbtn back","← Назад к карточке");b.onclick=function(){go("card")};root.appendChild(b);
- var c=cards[cur];
- if(kind==="order"){root.appendChild(el("h2",null,sub+": "+c.instrument_name));
-  var p=el("p",null,"Здесь откроется экран заявки Т-Инвестиций, количество и вид заявки выберете вы.");root.appendChild(p);
-  root.appendChild(el("div","small","Заглушка прототипа: ничего не отправляется."))}
- else if(kind==="wait"){root.appendChild(el("h2",null,"Хорошо, ждём"));
-  root.appendChild(el("p",null,"Вы выбрали «Подождать». Это тоже решение, оно попадёт в ваш отчёт «Мои сигналы». Если компания раскроет новое сообщение, мы напишем."))}
- else{root.appendChild(el("h2",null,sub));root.appendChild(el("p",null,"Заглушка прототипа: действие не выполняется. В продукте здесь будет подтверждение."))}}
-
-var QA=[
- {q:"Объясни проще: что случилось?",a:function(c){return c.what_happened+" Так написала сама компания: «"+c.quote+"»."+(isUnverified(c)?" Внимание: карточка не проверена, цитата может быть неточной.":"")}},
- {q:"Что мне теперь делать?",a:function(c){return "Выбор за вами: можно продать, купить, подождать новых сообщений компании или ничего не менять. Из сообщения компании известно только то, что в карточке: "+c.event_type.toLowerCase()+". Если решите продать или купить, на тонком рынке удобнее лимитная заявка."}},
- {q:"Что неизвестно и какой срок?",a:function(c){return "Мы не знаем: "+c.unknown.join(" ")+" "+(c.deadline?"Важная дата из сообщения: "+fmtDate(c.deadline)+".":"Срока в сообщении нет.")}},
- {q:"А компания заплатит / справится?",a:function(){return "Этого в сообщении нет, поэтому сказать не могу. Могу напомнить вам вечером и написать, когда компания раскроет новое сообщение."}}];
-var asked=[];
-function renderAsk(c,root){
- root.appendChild(el("div","lbl","Вопрос агенту (выберите заготовленный)"));
- QA.forEach(function(x,i){var b=el("button","q",x.q);b.onclick=function(){asked.push(i);draw()};root.appendChild(b)});
- asked.forEach(function(i){root.appendChild(el("div","me",QA[i].q));root.appendChild(el("div","ai",QA[i].a(c)))});
- if(asked.length){var m=el("div","small","Ответ построен только по сообщению компании и данным карточки. Чего в них нет, агент не додумывает.");m.style.marginTop="8px";root.appendChild(m)}}
-
-function renderReport(root){
- var s=sec("Мои сигналы за 30 дней (пример)");
- add(s,"Пришло сигналов: ",el("b",null,"3"),", из них 1 «Срочно», 1 «Внимание», 1 «К сведению». Вы действовали по ",el("b",null,"1"),", выбрали «подождать» по ",el("b",null,"2"),". Это вымышленный пример, на 24.11.2026.");root.appendChild(s);
- s=sec("Ретро-тест: что было бы с правилами");
- s.appendChild(el("div","small","300 случайных облигаций, из них пригодных n = 163, обвалились n = 16. Покупка на 21-й торговый день, держим до 21.11.2026 (в среднем около 425 дней). Цена закрытия Мосбиржи."));
- var t=el("table");t.style.marginTop="6px";
- var rows=[["Итог за период","Обвалились (n=16)","Остальные (n=147)","Все (n=163)"],
- ["Держать, только цена","−75%","−2%","−9%"],["Держать, с условным купоном","−63%","+18%","+10%"],
- ["Продать 50% при падении ≥15%, с купоном","−38%","+18%","+13%"],["Продать всё при падении ≥25%, с купоном","−29%","+18%","+14%"],["Депозит 16% (условный)","+17%","+19%","+19%"]];
- rows.forEach(function(r,i){var tr=el("tr");r.forEach(function(x,j){var c=el(i?"td":"th",j?"n":"",x);if(i===0)c.scope="col";tr.appendChild(c)});t.appendChild(tr)});s.appendChild(t);
- var n=el("div","small","Правило «50% при ≥15%» лучше «держать» в 26 случаях из 163, хуже в 10. Правило «всё при ≥25%» лучше в 17, хуже в 4.");n.style.marginTop="6px";s.appendChild(n);
- var w=el("div","small","Что видно: на обвалах правила сокращают потери, на здоровых бумагах почти ничего не стоят. Но на обвалах остаётся минус, а средний итог по всем (+13…+14%) ниже депозита (+19%).");w.style.marginTop="6px";s.appendChild(w);root.appendChild(s);
- s=sec("Оговорки");
- var ul=el("ul","small");ul.style.margin="0";ul.style.paddingLeft="18px";
- ["Это ретро-тест на малой выборке (16 обвалов), а не обещание дохода.","Купоны в данных нет: «условный купон» 16% годовых, пока цена не ниже 60. Депозит 16% тоже допущение.","Пороги выбраны после просмотра этих данных, результат завышен.","Исполнение по закрытию следующего дня на тонком рынке не всегда возможно.","Бумаги одного эмитента зависимы; обвал не равен дефолту.","Расчёт от 24.11.2026, источник: analysis/raschet_24-11.md."].forEach(function(x){ul.appendChild(el("li",null,x))});s.appendChild(ul);root.appendChild(s);
- s=sec("Ложные тревоги");s.appendChild(el("div","small","Бывает, что «Внимание» по облигации не подтверждается: падение останавливается. Мы показываем и такие случаи. «Ничего не делать» тоже решение, оно считается в отчёте."));root.appendChild(s)}
-
-function draw(){
- var c=cards[cur],root=$("#screen");root.textContent="";
- document.querySelectorAll(".chip").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.card===c.level))});
- document.querySelectorAll(".tab").forEach(function(b){b.setAttribute("aria-selected",String(b.dataset.screen===screen))});
- if(screen==="push")renderPush(c,root);
- else if(screen==="card")renderCard(c,root);
- else if(screen==="ask")renderAsk(c,root);
- else if(screen==="report")renderReport(root);
- else renderStub(root,screen)}
-function go(s,x){screen=s;sub=x||null;draw();var r=$("#screen");r.focus&&r.focus({preventScroll:true});window.scrollTo(0,0)}
-
-function init(){
- try{cards=JSON.parse($("#cards-data").textContent).map(validate)}
- catch(e){$("#screen").textContent="Ошибка данных карточки: "+e.message;console.error(e);return}
- document.querySelectorAll(".chip").forEach(function(b){b.onclick=function(){
-  cur=cards.findIndex(function(c){return c.level===b.dataset.card});asked=[];
-  if(screen==="order"||screen==="wait"||screen==="note")screen="card";draw()}});
- document.querySelectorAll(".tab").forEach(function(b){b.onclick=function(){go(b.dataset.screen)}});
- draw()}
-init();
-window.__radar={cards:function(){return cards},go:go,pick:function(i){cur=i;asked=[];draw()},QA:QA,askAll:function(){asked=[0,1,2,3];draw()}};
+var posts=[], cur=0;
+var LEVEL={red:"Срочно",yellow:"Внимание",info:"К сведению"};
+function $(s){return document.querySelector(s)}
+function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},2200)}
+function fmtDate(s){if(!s)return"";var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s);return m?m[3]+"."+m[2]+"."+m[1]:s}
+function aliceUrl(prompt){
+  return "https://ya.ru/alice?alice_deeplink="+encodeURIComponent(JSON.stringify({text:prompt||""}));
+}
+function copyText(t){
+  if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t);
+  return Promise.reject();
+}
+function show(id){
+  document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("on",s.id===id)});
+  window.scrollTo(0,0);
+}
+function affecting(){
+  return posts.filter(function(c){return c.affects!==false && c.verified && c.level!=="info" && c.event_type && c.event_type!=="none"});
+}
+function pickList(){
+  var list=affecting();
+  return list.length?list:posts.filter(function(c){return c.event_type&&c.event_type!=="none"});
+}
+function current(){return pickList()[cur]||posts[0]}
+function renderPicker(){
+  var box=$("#picker");box.textContent="";
+  pickList().forEach(function(c,i){
+    var b=document.createElement("button");
+    b.textContent=(c.ticker||c.issuer_name)+" · "+(LEVEL[c.level]||"");
+    if(i===cur)b.className="on";
+    b.onclick=function(){cur=i;paintPush();show("screen-push")};
+    box.appendChild(b);
+  });
+}
+function paintPush(){
+  var c=current();if(!c)return;
+  $("#push-title").textContent=c.push_title||("Радар · $"+(c.ticker||"BOND")+" · "+(LEVEL[c.level]||""));
+  $("#push-body").textContent=c.push_body||((c.headline||c.what_happened||"")+" Открыть пост.");
+}
+function paintPost(){
+  var c=current();if(!c)return;
+  var lvl=LEVEL[c.level]||"К сведению";
+  var badge=$("#lvl");badge.textContent=lvl;badge.className="badge "+(c.level||"info");
+  $("#when").textContent=fmtDate(c.source_date)+" · по бумаге из Избранного · песочница T‑Invest";
+  $("#title").textContent=c.headline||("Событие по "+(c.instrument_name||c.issuer_name));
+  $("#lead").textContent=c.what_happened||c.headline||"";
+  $("#what").textContent="Эмитент раскрыл событие типа «"+(c.event_type||"—")+"». Ниже — дословная цитата из сообщения.";
+  $("#quote").textContent=c.quote?("«"+c.quote+"»"):"Цитата не подтверждена — пост как факт не публикуем.";
+  $("#quote-meta").textContent=c.verified?"Цитата сверена с текстом сообщения кодом.":"Цитата не прошла проверку.";
+  $("#why").textContent=(c.impact&&c.impact.text)||"Сигнал для держателя: см. уровень и неизвестные ниже.";
+  var ul=$("#unknown");ul.textContent="";
+  (c.unknown||[]).slice(0,5).forEach(function(u){var li=document.createElement("li");li.textContent=u;ul.appendChild(li)});
+  var chips=$("#chips");chips.textContent="";
+  var a=document.createElement("a");a.className="chip";a.href=c.instrument_url||"#";a.target="_blank";a.rel="noopener";
+  var dot=document.createElement("div");dot.className="dot";dot.textContent="$";
+  var mid=document.createElement("div");
+  var chg=String(c.price_change||"");
+  var cls=chg.indexOf("-")===0?"dn":"up";
+  var t=document.createElement("div");
+  t.appendChild(Object.assign(document.createElement("b"),{textContent:c.instrument_name||c.ticker||"Бумага"}));
+  var p=document.createElement("div");p.className="p";
+  p.appendChild(document.createTextNode((c.last_price||"цена из API")+" "));
+  var sp=document.createElement("span");sp.className=cls;sp.textContent=chg;p.appendChild(sp);
+  t.appendChild(p);a.appendChild(dot);a.appendChild(t);chips.appendChild(a);
+  $("#ask").onclick=function(){
+    var p=c.assistant_prompt||"";
+    copyText(p).then(function(){toast("Вопрос скопирован")}).catch(function(){});
+    window.open(aliceUrl(p),"_blank","noopener");
+  };
+  $("#open-bond").onclick=function(){window.open(c.instrument_url||"#","_blank","noopener")};
+}
+function boot(list){
+  posts=(list||[]).filter(function(c){return c.event_type&&c.event_type!=="none"});
+  // если affects не пришёл из JSON — посчитаем на клиенте
+  posts.forEach(function(c){
+    if(typeof c.affects!=="boolean"){
+      c.affects=!!(c.verified&&(c.level==="red"||c.level==="yellow"));
+    }
+  });
+  cur=0;renderPicker();paintPush();paintPost();
+  $("#push-card").onclick=function(){paintPost();show("screen-post")};
+  $("#back-push").onclick=function(){show("screen-push")};
+  var liked=false;
+  $("#like").onclick=function(){liked=!liked;this.textContent=liked?"♥ Нравится":"♡ Нравится"};
+}
+fetch("cards.json").then(function(r){return r.ok?r.json():[]}).then(boot).catch(function(){boot([])});
 })();
 </script>
 </body>

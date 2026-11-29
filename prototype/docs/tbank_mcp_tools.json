@@ -1,0 +1,283 @@
+{
+  "endpoint": "https://sandbox-invest-public-api.tbank.ru/mcp",
+  "protocol": "2025-03-26",
+  "server": {
+    "name": "t-invest-mcp-server",
+    "version": "1.54.0"
+  },
+  "n_tools": 68,
+  "tools": [
+    {
+      "name": "invest_create_favorite_group",
+      "description": "Create a named group for organising favorite instruments. Returns the ID of the newly created group, which can be used with invest_delete_favorite_group and other favorite group operations."
+    },
+    {
+      "name": "invest_delete_favorite_group",
+      "description": "Delete a favorite instrument group by its ID. This operation is irreversible. Obtain the group ID from invest_create_favorite_group or favorite_groups_list."
+    },
+    {
+      "name": "invest_edit_favorite_instruments",
+      "description": "Add or remove instruments from the authenticated user's favorites list. Returns the updated list of favorite instruments for the specified group after the operation. Use ADD to add instruments and DEL to remove them. Obtain instrument UIDs "
+    },
+    {
+      "name": "invest_find_instrument",
+      "description": "Search for financial instruments by a free-text query string. Returns a list of matching instruments with their identifiers and metadata. Use instrumentKind to narrow results to a specific asset class (e.g. INSTRUMENT_TYPE_SHARE for stocks)"
+    },
+    {
+      "name": "invest_get_asset",
+      "description": "Get an asset by its identifier. An asset is a higher-level entity that groups related instruments (e.g. a company or index). Returns the asset's name, type, brand information, and the list of associated instrument UIDs."
+    },
+    {
+      "name": "invest_get_asset_fundamentals",
+      "description": "Get fundamental financial indicators for one or more assets. Returns market cap, valuation ratios (P/E, P/B, P/S, EV/EBITDA), profitability metrics (ROE, ROA, ROIC, net margin), revenue and EPS growth rates, debt ratios, and dividend data. "
+    },
+    {
+      "name": "invest_get_bond_accrued",
+      "description": "Get accrued coupon interest (ACI) for a bond over a date range. Returns daily NKD values, percentage values, and nominal amounts. Useful for calculating the full price of a bond purchase including accrued interest."
+    },
+    {
+      "name": "invest_get_bond_events",
+      "description": "Get the schedule of events for a bond (coupons, call options/offers, redemptions, conversions) over a date range. Use type to filter by a specific event type. Use responseView to control how much detail is returned per event."
+    },
+    {
+      "name": "invest_get_brand",
+      "description": "Get a brand by its identifier. Returns the brand's name, sector, company, country, and descriptive information. Brand UIDs are available in the asset response from invest_get_asset."
+    },
+    {
+      "name": "invest_get_dfa",
+      "description": "Get a DFA (Digital Financial Asset / smart-asset) by its identifier. Returns details about the instrument including its maturity date, coupon structure, basic assets composition, and trading flags. Use idType to specify the type of identifi"
+    },
+    {
+      "name": "invest_get_favorite_groups",
+      "description": "Get the list of favorite instrument groups for the authenticated user. Optionally filter by a list of instruments to see which groups contain them, and exclude specific groups from the response by their ID."
+    },
+    {
+      "name": "invest_get_favorite_instruments",
+      "description": "Get the list of favorite instruments for the authenticated user. Optionally filter by group ID to retrieve favorites within a specific group. Obtain group IDs from invest_get_favorite_groups or invest_create_favorite_group."
+    },
+    {
+      "name": "invest_get_forecast",
+      "description": "Get analyst forecasts for an instrument by its UID. Returns individual price targets from investment houses and a consensus summary (average/min/max target price, overall recommendation, and price-change delta). Use responseView to include "
+    },
+    {
+      "name": "invest_get_insider_deals",
+      "description": "Get insider trading transactions for an instrument. Returns trades by company insiders (executives, board members, major shareholders), including direction, price, quantity, and the relationship of the trader to the issuer. Supports cursor-"
+    },
+    {
+      "name": "invest_get_instrument_reports",
+      "description": "Get scheduled financial report publication events for an instrument over a date range. Returns report dates, fiscal period year and number, report type (quarterly, semi-annual, annual), and record creation timestamp. Use to track upcoming e"
+    },
+    {
+      "name": "invest_get_risk_rates",
+      "description": "Get risk rates for a list of instruments. Returns long and short margin risk rates per risk-level category for each instrument. Use to evaluate margin requirements before opening leveraged positions."
+    },
+    {
+      "name": "invest_get_share_dividends",
+      "description": "Get the list of dividend payments for a share over a date range. Returns dividend amount per share, payment date, last buy date (to qualify for dividend), record date, yield, and the closing price on the last buy date."
+    },
+    {
+      "name": "invest_get_trading_schedule",
+      "description": "Get trading schedule for one or all exchanges for the requested date range. Returns trading and non-trading days with intervals (pre-market, main session, etc.). Omit exchange to retrieve schedules for all exchanges at once."
+    },
+    {
+      "name": "invest_list_assets",
+      "description": "Get the list of assets filtered by instrument status and type. An asset is a higher-level entity that groups related instruments (e.g. a company or index). Use instrumentType to narrow results to a specific asset class."
+    },
+    {
+      "name": "invest_list_bonds",
+      "description": "Get the full list of bonds available on Tinkoff Invest. Use instrumentStatus to filter by availability: INSTRUMENT_STATUS_BASE returns only instruments currently tradeable via API, INSTRUMENT_STATUS_ALL returns the complete catalogue includ"
+    },
+    {
+      "name": "invest_list_brands",
+      "description": "Get a paginated list of all brands available on Tinkoff Invest. Use paging.limit and paging.pageNumber to page through large result sets. The response includes a paging object with totalCount for calculating total pages."
+    },
+    {
+      "name": "invest_list_consensus_forecasts",
+      "description": "Get a paginated list of analyst consensus forecasts for instruments. Returns 12-month target prices (low/high/best), buy/hold/sell recommendation counts, overall consensus recommendation, and prognosis date. Use paging to iterate through la"
+    },
+    {
+      "name": "invest_list_countries",
+      "description": "Get the reference list of all countries with their ISO alpha-2 and alpha-3 codes."
+    },
+    {
+      "name": "invest_list_currencies",
+      "description": "Get the full list of currency instruments available on Tinkoff Invest. Use instrumentStatus to filter by availability: INSTRUMENT_STATUS_BASE returns only instruments currently tradeable via API, INSTRUMENT_STATUS_ALL returns the complete c"
+    },
+    {
+      "name": "invest_list_dfas",
+      "description": "Get the full list of DFA (Digital Financial Assets / smart-assets) available on Tinkoff Invest. Returns details about each instrument including its maturity date, coupon structure, basic assets composition, and trading flags. Use responseVi"
+    },
+    {
+      "name": "invest_list_etfs",
+      "description": "Get the full list of ETFs (exchange-traded funds) available on Tinkoff Invest. Use instrumentStatus to filter by availability: INSTRUMENT_STATUS_BASE returns only instruments currently tradeable via API, INSTRUMENT_STATUS_ALL returns the co"
+    },
+    {
+      "name": "invest_list_futures",
+      "description": "Get the full list of futures contracts available on Tinkoff Invest. Use instrumentStatus to filter by availability: INSTRUMENT_STATUS_BASE returns only instruments currently tradeable via API, INSTRUMENT_STATUS_ALL returns the complete cata"
+    },
+    {
+      "name": "invest_list_indicatives",
+      "description": "Get the list of indicative instruments: indices, commodities, and other reference instruments. These are non-tradeable price reference instruments such as market indices (e.g. IMOEX) and commodity benchmarks. Optionally include index compos"
+    },
+    {
+      "name": "invest_list_options",
+      "description": "Get the list of option contracts for a given underlying asset. Filter by basic instrument ID (preferred — pass ticker_classCode directly, e.g. SBER_TQBR), asset UID, or position UID. Use responseView to control the response size. Optionally"
+    },
+    {
+      "name": "invest_list_shares",
+      "description": "Get the full list of shares (equities) available on Tinkoff Invest. Use instrumentStatus to filter by availability. The response may be large — use responseView to limit returned fields."
+    },
+    {
+      "name": "invest_list_structured_notes",
+      "description": "Get the full list of structured notes (SPs) available on Tinkoff Invest. Use instrumentStatus to filter by availability. Use responseView to limit returned fields. Optionally use filter parameters to keep only matching instruments in the re"
+    },
+    {
+      "name": "invest_get_last_trades",
+      "description": "Get the last anonymous trades for an instrument over the past hour. Use instrumentId to specify the instrument, from/to to narrow the time range (ISO 8601 UTC), and tradeSource to filter by data source. Always read priceCurrency in the resp"
+    },
+    {
+      "name": "invest_get_market_values",
+      "description": "Get market data values for a list of instruments. Use instrumentId to specify instruments and values to select which value types to return (all types are returned if values is omitted). Always read priceCurrency in the response to determine"
+    },
+    {
+      "name": "invest_get_orderbook",
+      "description": "Get the order book (market depth) for an instrument. Use depth to control how many price levels to return (1–50). Always read priceCurrency in the response to determine the actual currency (it may be \"pt\" for exchange points)."
+    },
+    {
+      "name": "invest_get_tech_analysis",
+      "description": "Get technical indicator values for an instrument over a time range. Supports BB (Bollinger Bands), EMA, RSI, MACD, and SMA. Use deviation for BB band width and smoothing for MACD periods. IMPORTANT: for futures and bonds indicator values ar"
+    },
+    {
+      "name": "invest_get_trading_statuses",
+      "description": "Get current trading statuses for a list of instruments. Returns the exchange trading session state (normal trading, auction, break, etc.) and which order types (limit, market, bestprice) are accepted for each instrument. Use before placing "
+    },
+    {
+      "name": "invest_get_blocked_guarantee",
+      "description": "Get currency positions blocked as futures guarantee collateral for a brokerage account."
+    },
+    {
+      "name": "invest_get_operations",
+      "description": "Get a paginated list of operations for a brokerage account. Use accountId to specify the account, from/to for the time range (ISO 8601 UTC), cursor for pagination, and operationTypes/state to filter results. Use responseView to limit return"
+    },
+    {
+      "name": "invest_get_portfolio",
+      "description": "Get the portfolio for a brokerage account. Returns total portfolio value, yield metrics, and per-position details. Use responseView to limit returned fields."
+    },
+    {
+      "name": "invest_get_positions",
+      "description": "Get the list of positions for a brokerage account. Returns currency, blocked, securities, futures, and options positions."
+    },
+    {
+      "name": "invest_cancel_order",
+      "description": "Cancel an active exchange order by its orderId. Returns the cancellation timestamp. This operation is irreversible — the order is removed from the exchange order book immediately upon acceptance."
+    },
+    {
+      "name": "invest_get_max_lots",
+      "description": "Get available buy/sell lot limits for an instrument and account. If price is omitted, limits are calculated using current order book prices."
+    },
+    {
+      "name": "invest_get_order_price",
+      "description": "Get the preliminary cost of a limit order. Returns estimated total amount, commissions, and instrument-specific extras (NKD for bonds, initial margin for futures)."
+    },
+    {
+      "name": "invest_get_order_state",
+      "description": "Get the current state of a single order by its exchange identifier. Use responseView to limit returned fields."
+    },
+    {
+      "name": "invest_get_orders",
+      "description": "Get the list of active orders for a brokerage account. Use advancedFilters to narrow by time range or execution status. Use responseView to limit returned fields."
+    },
+    {
+      "name": "invest_replace_order",
+      "description": "Replace (modify) an existing active order. Use idempotencyKey to safely retry without risking a duplicate replacement."
+    },
+    {
+      "name": "invest_list_signals",
+      "description": "Get a list of trading signals filtered by instrument, direction, strategy, or date range. Use paging to iterate through large result sets. Returns signals with their target price, stop-loss, probability, and lifecycle status (active/closed)"
+    },
+    {
+      "name": "invest_list_strategies",
+      "description": "Get a list of trading strategies, optionally filtered by strategyId. Returns strategy type (fundamental, technical, or community/UGC), active and total signal counts, and yield statistics (overall and over the last year)."
+    },
+    {
+      "name": "invest_cancel_stoporder",
+      "description": "Cancel an active stop-order by its stopOrderId. Returns the cancellation timestamp. This operation is irreversible."
+    },
+    {
+      "name": "invest_create_stoporder",
+      "description": "Create and submit a new stop-order (take-profit, stop-loss, or stop-limit). The stop order activates and places a child exchange order when the instrument price reaches stopPrice. When takeProfitType is TAKE_PROFIT_TYPE_TRAILING, trailingDa"
+    },
+    {
+      "name": "invest_get_stoporders",
+      "description": "Get the list of stop orders for a brokerage account. Use responseView to limit returned fields."
+    },
+    {
+      "name": "invest_get_broker_account_margin",
+      "description": "Get margin trading metrics for a brokerage account: liquid portfolio value, funds sufficiency ratio (portfolio / initial margin), and margin requirements. Use to check whether the account has sufficient collateral to open new positions or t"
+    },
+    {
+      "name": "invest_get_user_info",
+      "description": "Get the authenticated user's profile on Tinkoff Invest: tariff plan name, premium client status, qualified investor status, instrument categories approved for trading, and risk level code. Qualified investor status is required to trade cert"
+    },
+    {
+      "name": "invest_list_broker_accounts",
+      "description": "Deprecated. Use invest_list_accounts instead. List all brokerage accounts belonging to the authenticated user. Returns account IDs required by other tools such as invest_get_broker_account_margin, invest_transfer_broker_accounts, invest_dep"
+    },
+    {
+      "name": "invest_get_bond",
+      "description": "Get a bond by its identifier. Returns detailed information about a single bond instrument including its maturity date, coupon structure, nominal value, trading flags, and market data. Use idType to specify the type of identifier provided: U"
+    },
+    {
+      "name": "invest_get_currency",
+      "description": "Get a currency instrument by its identifier. Returns details about a single currency including its nominal value, trading flags, and market data. Use idType to specify the type of identifier provided: UID is preferred for uniqueness, TICKER"
+    },
+    {
+      "name": "invest_get_etf",
+      "description": "Get an ETF (exchange-traded fund) by its identifier. Returns details about the fund including its currency, trading flags, and market data. Use idType to specify the type of identifier: UID is preferred for uniqueness, TICKER requires class"
+    },
+    {
+      "name": "invest_get_future",
+      "description": "Get a futures contract by its identifier. Returns details including expiration date, trade dates, underlying asset, and trading flags. Use idType to specify the type of identifier: UID is preferred for uniqueness, TICKER requires classCode "
+    },
+    {
+      "name": "invest_get_news",
+      "description": "Get a paginated list of news items. Each item includes a title, full content, summary, related instrument identifiers, and a priority flag. Use instrumentId (ticker) to get news for a specific instrument. Use cursor for pagination; pass nex"
+    },
+    {
+      "name": "invest_get_option",
+      "description": "Get an option contract by its identifier. Returns the strike price, expiration date, direction (put/call), payment type, exercise style, settlement type, and trading flags. Use idType to specify the identifier type; UID is preferred for uni"
+    },
+    {
+      "name": "invest_get_share",
+      "description": "Get a share (equity) by its identifier. Returns details including nominal value, trading flags, and market data. Use idType to specify the identifier type; UID is preferred for uniqueness."
+    },
+    {
+      "name": "invest_get_structured_note",
+      "description": "Get a structured note (SP) by its identifier. Returns the asset type, nominal, maturity date, trading flags, and the list of underlying assets included in the note. Use idType to specify the identifier type; UID is preferred for uniqueness."
+    },
+    {
+      "name": "invest_get_candles",
+      "description": "Get historical candles for an instrument. Use instrumentId to specify the instrument, from/to to define the time range (ISO 8601 UTC), interval for the candle size, limit to cap the number of returned candles (counted back from to), and can"
+    },
+    {
+      "name": "invest_create_order",
+      "description": "Create and submit a new order."
+    },
+    {
+      "name": "invest_list_accounts",
+      "description": "List all accounts (brokerage and bank) belonging to the authenticated user in one call. Bank accounts additionally carry a money field with currency balances.  Filter by status ACCOUNT_STATUS_OPEN to retrieve only active brokerage accounts "
+    },
+    {
+      "name": "invest_close_sandbox_account",
+      "description": "Close a sandbox (demo) brokerage account by its accountId. The account and all its positions are permanently deleted. This operation is irreversible. Only available on the sandbox endpoint."
+    },
+    {
+      "name": "invest_deposit_sandbox_account",
+      "description": "Deposit virtual funds into a sandbox brokerage account. Returns the resulting account balance. Only available on the sandbox endpoint — does not involve real money."
+    },
+    {
+      "name": "invest_open_sandbox_account",
+      "description": "Open a new sandbox (demo) brokerage account for testing purposes. Returns the newly created accountId. Only available on the sandbox endpoint — does not involve real money."
+    }
+  ]
+}

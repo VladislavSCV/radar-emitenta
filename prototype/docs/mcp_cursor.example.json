@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "radar-emitenta": {
+      "command": "python",
+      "args": ["run.py", "mcp"],
+      "cwd": "REPLACE_WITH/prototype"
+    },
+    "t-invest-sandbox": {
+      "url": "https://sandbox-invest-public-api.tbank.ru/mcp",
+      "headers": {
+        "Authorization": "Bearer PUT_SANDBOX_TOKEN_HERE"
+      }
+    }
+  }
+}

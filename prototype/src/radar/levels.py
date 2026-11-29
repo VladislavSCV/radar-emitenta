@@ -2,8 +2,11 @@
 import re
 from .fabrication import find_dates
 
-RED_TYPES = {"payment_default", "payment_delay", "technical_default"}
-YELLOW_TYPES = {"price_drop"}
+RED_TYPES = {
+    "payment_default", "payment_delay", "technical_default",
+    "bankruptcy", "covenant_breach",
+}
+YELLOW_TYPES = {"price_drop", "rating_action"}
 
 
 def classify_level(event_type: str | None) -> str:

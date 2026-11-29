@@ -6,6 +6,21 @@ from .levels import classify_level, extract_deadline
 from .llm import LLMClient
 from .quote import verify_quote
 
+_IMPACT = {
+    "red": {"direction": "negative",
+            "text": "Плохо для держателя: в документе есть признак неисполнения, задержки или иного кредитного события."},
+    "yellow": {"direction": "neutral",
+               "text": "Внимание: сигнал есть, срочных действий из документа может не следовать."},
+    "info": {"direction": "neutral",
+             "text": "К сведению: событие из документа, без признака невыплаты."},
+}
+_REACTION = {
+    "d1": "от −41% до −9%, медиана −35% (n = 6 эмитентов)",
+    "d5": "от −84% до −4%, медиана −60% (n = 5)",
+    "note": "Ретро-тест на первых неисполнениях, данные Мосбиржи по 21.11.2026. Данных мало. Часть падения часто случается ещё до сообщения (в 4 случаях из 6 цена упала на 27–58% заранее).",
+    "since": None,
+}
+
 
 @dataclass
 class Card:
@@ -23,17 +38,40 @@ class Card:
     deadline: str | None = None
     verified: bool = False
     warnings: list[str] = field(default_factory=list)
+    source_text: str = ""
+    position_text: str = (
+        "Данных о вашей позиции у нас нет: сопоставление с «Избранным» делает Т-Банк."
+    )
+    impact: dict | None = None
+    reaction_text: dict | None = None
+    price_series: dict | None = None
+    ticker: str = ""
+    instrument_url: str = ""
+    assistant_prompt: str = ""
+    level_label: str = ""
+    affects: bool = False
+    push_title: str = ""
+    push_body: str = ""
+    last_price: str = ""
+    price_change: str = ""
 
     def to_json(self) -> str:
         return json.dumps(asdict(self), ensure_ascii=False, indent=2)
 
 
 def build_card(text: str, client: LLMClient, source_url: str = "",
-               source_date: str = "") -> Card:
+               source_date: str = "", issuer_name: str = "",
+               instrument_name: str = "") -> Card:
     ext = client.extract(text)
     card = Card(source_url=source_url, source_date=source_date,
-                issuer_name=ext.issuer_name, instrument_name=ext.instrument_name,
-                unknown=list(ext.unknown), deadline=extract_deadline(text))
+                issuer_name=issuer_name or ext.issuer_name,
+                instrument_name=instrument_name or ext.instrument_name,
+                unknown=list(ext.unknown), deadline=extract_deadline(text),
+                source_text=text)
+    if ext.event_type == "none":
+        card.event_type = "none"
+        card.warnings.append("важного события нет: push не нужен")
+        return card
     if ext.error or not ext.event_type:
         card.warnings.append(f"событие не извлечено: {ext.error or 'нет типа'}")
         return card  # нет события, нет факта; verified=False
@@ -41,6 +79,9 @@ def build_card(text: str, client: LLMClient, source_url: str = "",
     card.level = classify_level(ext.event_type)
     card.headline = ext.headline
     card.what_happened = ext.what_happened
+    card.impact = dict(_IMPACT[card.level])
+    if card.event_type in {"payment_default", "payment_delay", "technical_default"}:
+        card.reaction_text = dict(_REACTION)
     qr = verify_quote(ext.quote, text)
     if qr.ok:
         card.quote = ext.quote

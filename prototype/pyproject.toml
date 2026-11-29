@@ -1,0 +1,13 @@
+[project]
+name = "radar-emitenta"
+version = "0.1.0"
+description = "Прототип «Радар эмитента»: извлечение события, проверка цитаты, карточка."
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

@@ -1,0 +1,25 @@
+
+name: Hackathon Config
+version: 1.0.0
+schema: v1
+
+models:
+  - name: Claude Opus 5.5 (GPTunnel)
+    provider: openai
+    model: claude-opus-5.5
+    apiBase: https://gptunnel.ru/v1
+    apiKey: shds-FVq51i34XxyDLq0cZUPWp9t2ZiO
+    roles:
+      - chat
+      - edit
+      - apply
+
+  - name: Claude Sonnet 5.5 (GPTunnel)
+    provider: openai
+    model: claude-5.5-sonnet
+    apiBase: https://gptunnel.ru/v1
+    apiKey: shds-FVq51i34XxyDLq0cZUPWp9t2ZiO
+    roles:
+      - chat
+      - edit
+      - apply
