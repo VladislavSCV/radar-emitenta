@@ -8,11 +8,11 @@ from .quote import verify_quote
 
 _IMPACT = {
     "red": {"direction": "negative",
-            "text": "Плохо для держателя: в документе есть признак неисполнения, задержки или иного кредитного события."},
+            "text": "По документу есть проблемы с выплатой или обязательствами. Имеет смысл открыть бумагу и спокойно разобраться."},
     "yellow": {"direction": "neutral",
-               "text": "Внимание: сигнал есть, срочных действий из документа может не следовать."},
+               "text": "Это не обязательно «беда», но повод глянуть бумагу в приложении."},
     "info": {"direction": "neutral",
-             "text": "К сведению: событие из документа, без признака невыплаты."},
+             "text": "Просто новость по вашей бумаге — срочно ничего делать не нужно."},
 }
 _REACTION = {
     "d1": "от −41% до −9%, медиана −35% (n = 6 эмитентов)",
@@ -54,6 +54,18 @@ class Card:
     push_body: str = ""
     last_price: str = ""
     price_change: str = ""
+    post_facts: list = field(default_factory=list)
+    post_links: list = field(default_factory=list)
+    post_motivators: list = field(default_factory=list)
+    holder_position: dict | None = None
+    for_you: str = ""
+    for_you_source: str = ""  # llm | rules
+    agent_assessment: dict | None = None
+    signal_story: list = field(default_factory=list)
+    my_signals: dict | None = None
+    event_thread: dict | None = None
+    trust_report: dict | None = None
+    assistant_suggestions: list = field(default_factory=list)
 
     def to_json(self) -> str:
         return json.dumps(asdict(self), ensure_ascii=False, indent=2)

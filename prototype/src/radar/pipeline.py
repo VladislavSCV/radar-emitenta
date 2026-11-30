@@ -8,7 +8,7 @@ from pathlib import Path
 from .card import Card, build_card
 from .corpus import Message, load_corpus, load_env
 from .llm import LLMClient, choose_client
-from .pulse import enrich_pulse_fields
+from .pulse import enrich_pulse_fields, stamp_journal
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -66,7 +66,8 @@ def run(input_path: Path | None = None, client: LLMClient | None = None,
     if enrich:
         from .enrich import enrich_cards
         cards = enrich_cards(cards, env)
-    cards = [enrich_pulse_fields(c) for c in cards]
+    cards = [enrich_pulse_fields(c, client=client) for c in cards]
+    stamp_journal(cards)
     return cards, evaluate(cards), path
 
 

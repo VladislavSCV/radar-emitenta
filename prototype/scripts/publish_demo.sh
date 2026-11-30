@@ -3,28 +3,17 @@ set -euo pipefail
 cd /home/vs/SCIENCE/Business/tb/prototype/public_demo
 if [ ! -d .git ]; then
   git init -b main
-fi
-git add index.html cards.json .nojekyll demo.json
-git -c user.email=demo@local -c user.name=demo commit -m "Public jury demo UI" || true
-
-if gh repo view VladislavSCV/radar-emitenta-demo >/dev/null 2>&1; then
-  git remote remove origin 2>/dev/null || true
   git remote add origin git@github.com:VladislavSCV/radar-emitenta-demo.git
-  git push -u origin main
-else
-  gh repo create radar-emitenta-demo --public --source=. --remote=origin --push \
-    --description "Демо UI Радар эмитента для жюри"
 fi
+# только статика; .env сюда не копируется
+git add index.html cards.json learn.html .nojekyll demo.json build_meta.json 2>/dev/null || \
+  git add index.html cards.json learn.html .nojekyll demo.json
+git -c user.email=demo@local -c user.name=demo commit -m "Public jury demo UI (static, no secrets)" || true
+git push --force origin main
 
-# Enable Pages from root of main
-gh api -X POST "repos/VladislavSCV/radar-emitenta-demo/pages" \
-  -f build_type=legacy \
-  -f source[branch]=main \
-  -f source[path]=/ 2>/dev/null || \
 gh api -X PUT "repos/VladislavSCV/radar-emitenta-demo/pages" \
   -f build_type=legacy \
   -f source[branch]=main \
-  -f source[path]=/ 2>/dev/null || true
+  -f source[path]=/ >/dev/null 2>&1 || true
 
-echo "URL candidate: https://vladislavscv.github.io/radar-emitenta-demo/"
-gh api "repos/VladislavSCV/radar-emitenta-demo/pages" --jq '{html_url:.html_url,status:.status,cname:.cname}' || true
+echo "URL: https://vladislavscv.github.io/radar-emitenta-demo/"

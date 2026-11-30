@@ -1,4 +1,4 @@
-"""Песочница T-Invest API (REST-прокси). Только sandbox-хост, без боевого контура."""
+"""T-Invest REST. Песочница — счета и заявки. События облигаций — боевой хост, если есть боевой токен."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -12,6 +12,7 @@ from .signals import payment_status_level, silent_drawdown
 ROOT = Path(__file__).resolve().parents[2]
 
 SANDBOX_REST = "https://sandbox-invest-public-api.tbank.ru/rest"
+PROD_REST = "https://invest-public-api.tbank.ru/rest"
 SVC = "tinkoff.public.invest.api.contract.v1"
 
 
@@ -49,6 +50,16 @@ class BondEvent:
     note: str
     level: str | None
     raw: dict = field(default_factory=dict)
+
+
+def market_client(env: dict, timeout: float = 30.0) -> "SandboxClient":
+    """GetBondEvents и свечи. Боевой REST с T_INVEST_TOKEN, иначе песочница."""
+    prod = (env.get("T_INVEST_TOKEN") or env.get("T_INVEST_PROD_TOKEN") or "").strip()
+    client = SandboxClient(env, timeout=timeout)
+    if prod:
+        client.token = prod
+        client.base = PROD_REST
+    return client
 
 
 class SandboxClient:
@@ -161,6 +172,42 @@ class SandboxClient:
             if px is not None:
                 closes.append(px)
         return closes
+
+    def get_daily_candles(self, instrument_id: str, days: int = 15) -> list[tuple[str, float]]:
+        """Дневные закрытия: (дата YYYY-MM-DD, цена)."""
+        now = datetime.now(timezone.utc)
+        data = self.call("MarketDataService/GetCandles", {
+            "instrumentId": instrument_id,
+            "from": (now - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "to": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "interval": "CANDLE_INTERVAL_DAY",
+        })
+        out: list[tuple[str, float]] = []
+        for candle in data.get("candles") or []:
+            px = quotation_float(candle.get("close"))
+            if px is None:
+                continue
+            day = str(candle.get("time") or "")[:10]
+            out.append((day, px))
+        return out
+
+    def get_daily_candles(self, instrument_id: str, days: int = 15) -> list[tuple[str, float]]:
+        """Дневные закрытия: (дата YYYY-MM-DD, цена)."""
+        now = datetime.now(timezone.utc)
+        data = self.call("MarketDataService/GetCandles", {
+            "instrumentId": instrument_id,
+            "from": (now - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "to": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "interval": "CANDLE_INTERVAL_DAY",
+        })
+        out: list[tuple[str, float]] = []
+        for candle in data.get("candles") or []:
+            px = quotation_float(candle.get("close"))
+            if px is None:
+                continue
+            day = str(candle.get("time") or "")[:10]
+            out.append((day, px))
+        return out
 
     def post_order(self, account_id: str, instrument_id: str, direction: str,
                    quantity: int = 1, dry_run: bool = True) -> dict:

@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Радар эмитента · коротко</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#111318;--mute:#5c6470;--paper:#f4f5f7;--line:rgba(17,19,24,.1);
+  --yellow:#ffdd2d;--yellow-ink:#111;--red:#e31227;--sea:#0c1220;--sea2:#163049;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:Manrope,system-ui,sans-serif;color:var(--ink);
+  background:
+    radial-gradient(900px 420px at 8% -8%, rgba(255,221,45,.14), transparent 55%),
+    linear-gradient(180deg,#fbfbfc 0%, var(--paper) 100%);
+}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #0066ff;outline-offset:2px}
+.stage{
+  min-height:100vh;min-height:100dvh;display:grid;place-items:center;
+  padding:max(16px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+}
+.panel{
+  width:min(640px,100%);background:rgba(255,255,255,.92);backdrop-filter:blur(12px);
+  border:1px solid var(--line);border-radius:22px;padding:22px 22px 18px;
+  box-shadow:0 20px 50px rgba(12,18,32,.09);
+  animation:rise .4s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.brand-row{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}
+.brand{display:flex;gap:8px;align-items:center;font-family:Syne,sans-serif;font-weight:800;font-size:13px}
+.brand .mark{
+  width:26px;height:26px;border-radius:7px;background:var(--yellow);color:var(--yellow-ink);
+  display:grid;place-items:center;font-weight:800;font-size:13px;
+}
+.step-n{font-size:11px;color:var(--mute);font-weight:650;letter-spacing:.03em}
+.progress{display:flex;gap:5px;margin:0 0 18px}
+.progress i{height:3px;flex:1;border-radius:99px;background:rgba(17,19,24,.1)}
+.progress i.on{background:var(--ink)}
+.progress i.done{background:var(--yellow)}
+h1{
+  font-family:Syne,sans-serif;font-weight:800;letter-spacing:-.03em;
+  font-size:clamp(22px,4.2vw,30px);line-height:1.15;margin:0 0 14px;
+}
+.lead{font-size:15px;line-height:1.5;color:var(--mute);margin:0 0 14px}
+.lead strong{color:var(--ink);font-weight:700}
+.rows{display:grid;gap:8px;margin:0 0 14px}
+.row{
+  border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:#fff;
+  font-size:14px;line-height:1.45;display:grid;gap:2px;
+}
+.row .k{
+  font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--mute);margin-bottom:2px;
+}
+.row .v{color:var(--ink)}
+.quote{
+  margin:0 0 14px;padding:12px 14px;border-left:3px solid var(--yellow);
+  background:rgba(255,221,45,.1);border-radius:0 10px 10px 0;
+  font-size:14px;font-weight:600;line-height:1.4;
+}
+.quote cite{display:block;margin-top:6px;font-style:normal;font-size:12px;color:var(--mute);font-weight:500}
+.visual{
+  margin:0 0 14px;border-radius:16px;overflow:hidden;
+  background:linear-gradient(145deg,var(--sea),var(--sea2));color:#f4f7fb;padding:14px;
+}
+.phone-mini{max-width:268px;margin:0 auto;background:#151518;border-radius:18px;padding:11px;border:1px solid rgba(255,255,255,.08)}
+.push{background:#2a2a2c;border-radius:12px;padding:11px;display:flex;gap:10px}
+.push .ico{
+  width:30px;height:30px;border-radius:8px;background:var(--yellow);color:#111;
+  display:grid;place-items:center;font-weight:800;flex:none;font-family:Syne,sans-serif;font-size:13px;
+}
+.push b{display:block;font-size:13px}
+.push span{display:block;font-size:12px;color:#c9c9cf;margin-top:3px;line-height:1.35}
+.push small{color:#8e8e93;font-size:11px}
+.card-mock{background:#fff;color:var(--ink);border-radius:12px;padding:13px}
+.card-mock .tag{display:inline-block;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;background:#fde8ea;color:var(--red);margin-bottom:8px;letter-spacing:.03em;text-transform:uppercase}
+.card-mock h3{font-family:Syne,sans-serif;font-size:16px;margin:0 0 6px;letter-spacing:-.02em}
+.card-mock p{margin:0;font-size:13px;color:var(--mute);line-height:1.4}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.btn{
+  border:0;border-radius:12px;min-height:46px;padding:0 16px;font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;text-decoration:none;
+}
+.btn.main{background:var(--yellow);color:var(--yellow-ink)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.linkish{background:none;border:0;color:var(--mute);font-weight:600;min-height:44px;padding:0 4px}
+.note{margin:12px 0 0;font-size:12px;color:var(--mute);line-height:1.4;min-height:1.2em}
+.sea{background:linear-gradient(160deg,var(--sea),#0d2038 70%);color:#f3f6fa;border-color:transparent}
+.sea .lead,.sea .step-n,.sea .note{color:rgba(243,246,250,.7)}
+.sea h1{color:#fff}
+.sea .btn.ghost{border-color:rgba(255,255,255,.25);color:#fff}
+.sea .btn.linkish{color:rgba(243,246,250,.65)}
+.sea .row{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+.sea .row .k{color:rgba(243,246,250,.55)}
+.sea .row .v{color:#f3f6fa}
+@media(max-width:480px){
+  .panel{padding:18px 16px 16px;border-radius:18px}
+  .actions{flex-direction:column;align-items:stretch}
+  .btn.main,.btn.ghost{width:100%}
+  .btn.linkish{align-self:flex-start}
+}
+</style>
+</head>
+<body>
+<div class="stage">
+  <article class="panel" id="panel" aria-live="polite">
+    <div class="brand-row">
+      <div class="brand"><span class="mark">Р</span> Радар эмитента</div>
+      <div class="step-n" id="step-label">Шаг 1 из 6</div>
+    </div>
+    <div class="progress" id="progress" aria-hidden="true"></div>
+    <div id="body"></div>
+    <div class="actions" id="actions"></div>
+    <p class="note" id="note"></p>
+  </article>
+</div>
+<script>
+(function(){
+"use strict";
+var PRODUCT="index.html?demo=1";
+var i=0;
+var panel=document.getElementById("panel");
+var body=document.getElementById("body");
+var actions=document.getElementById("actions");
+var note=document.getElementById("note");
+var stepLabel=document.getElementById("step-label");
+var progress=document.getElementById("progress");
+
+function row(k,v){
+  return '<div class="row"><div class="k">'+k+'</div><div class="v">'+v+'</div></div>';
+}
+function rows(items){
+  return '<div class="rows">'+items.map(function(x){return row(x[0],x[1])}).join("")+'</div>';
+}
+
+var steps=[
+  {
+    sea:true,
+    title:"Минута: что это",
+    html:
+      rows([
+        ["Что","Личный сигнал по твоим облигациям (Избранное / портфель). Не канал Пульса и не пост для всех."],
+        ["Зачем","Купон или дефолт не должен приходить сюрпризом из отчёта, который сам не успел открыть."],
+        ["Как","Офлайн-сборка: события — снимок REST GetBondEvents. Портфель и избранное — снимок боевого MCP. В браузере токена нет."]
+      ]),
+    note:"Не ИИР. Оболочка — демо. В браузере нет токена: только заранее собранные карточки."
+  },
+  {
+    title:"Где сейчас дыра",
+    html:
+      '<p class="lead">Данные есть. <strong>Персонального пинка нет</strong> — держатель узнаёт поздно.</p>'+
+      '<blockquote class="quote">«Узнал слишком поздно и не успел зафиксировать убыток»<cite>кастдев · Oil Resource</cite></blockquote>'+
+      rows([
+        ["Пульс","Шум. Своё легко пропустить."],
+        ["Ассистент","Отвечает, только если спросить."],
+        ["Радар","Пишет первым. Только по твоим бумагам."]
+      ]),
+    note:""
+  },
+  {
+    title:"Пуш-сообщение",
+    html:
+      rows([
+        ["Что","Короткое уведомление на телефон по бумаге из Избранного / портфеля."],
+        ["Зачем","Не мониторить весь рынок. Шум режем: только важное/внимание + цитата, найденная программой в тексте события."],
+        ["Как","Событие из снимка GetBondEvents → правила важности → макет пуша. Не live-push банка."]
+      ])+
+      '<div class="visual"><div class="phone-mini"><div class="push"><div class="ico">Т</div><div>'+
+        '<b>Радар · избранное</b>'+
+        '<span>Макет уведомления. Суммы позиции здесь не рисуем.</span>'+
+        '<small>пуш-сообщение эмулировано</small>'+
+      '</div></div></div></div>',
+    note:"Время с API. 00:00Z → 03:00 МСК — как в данных, без приукрашивания."
+  },
+  {
+    title:"Разбор только тебе",
+    html:
+      rows([
+        ["Что","Пост под твою позицию. Подписок и ленты «для всех» нет."],
+        ["Зачем","Сразу факт + масштаб по твоей бумаге. Не «рынок в минусе»."],
+        ["Как","Цитату ищет программа в тексте события (не ИИ «угадывает»). Важность — фиксированные правила: коды невыплаты D/TD = красный/Важно. Числа позиции — из портфеля или Избранного."]
+      ])+
+      '<div class="visual"><div class="card-mock">'+
+        '<span class="tag">Важно</span>'+
+        '<h3>Эмитент не выплатил купон</h3>'+
+        '<p>Нет совпадения цитаты в тексте события → нет сигнала. Общее только комментарии внизу — без сумм.</p>'+
+      '</div></div>',
+    note:""
+  },
+  {
+    title:"Агент и промпт",
+    html:
+      rows([
+        ["Агент","Три шага проверки: (1) что проверить сейчас, (2) что сделать потом, (3) чего ждать. Не «покупай / продавай»."],
+        ["Промпт","Точный текст, который уходит в модель. В продукте виден целиком."],
+        ["Три вопроса","Готовые запросы в ассистента: объяснить событие → какие сроки смотреть → какие ещё официальные сообщения открыть."]
+      ]),
+    note:"Уровень «Важно» назначают правила кода. LLM важность не ставит."
+  },
+  {
+    sea:true,
+    title:"Открыть продукт",
+    html:
+      '<p class="lead">Открывается бумага из избранного, если по ней есть событие. Гид включится сам.</p>'+
+      rows([
+        ["Ядро","События — снимок REST GetBondEvents. Портфель и избранное — снимок MCP. Цифры только если позиция реально есть."],
+        ["Оболочка","Макет пуша и макет комментариев. Выдуманных штук и сумм нет."]
+      ]),
+    note:"Не ИИР."
+  }
+];
+
+function paintProgress(){
+  progress.textContent="";
+  steps.forEach(function(_,idx){
+    var el=document.createElement("i");
+    if(idx<i) el.className="done";
+    if(idx===i) el.className="on";
+    progress.appendChild(el);
+  });
+}
+function go(next){
+  i=Math.max(0,Math.min(steps.length-1,next));
+  var s=steps[i];
+  panel.classList.toggle("sea",!!s.sea);
+  panel.style.animation="none"; void panel.offsetWidth; panel.style.animation="";
+  stepLabel.textContent=(i+1)+" / "+steps.length;
+  body.innerHTML="<h1>"+s.title+"</h1>"+s.html;
+  note.textContent=s.note||"";
+  actions.textContent="";
+  paintProgress();
+  if(i>0){
+    var back=document.createElement("button");
+    back.type="button";back.className="btn linkish";back.textContent="Назад";
+    back.onclick=function(){go(i-1)};
+    actions.appendChild(back);
+  }
+  if(i<steps.length-1){
+    var nextBtn=document.createElement("button");
+    nextBtn.type="button";nextBtn.className="btn main";
+    nextBtn.textContent=i===0?"Поехали":"Дальше";
+    nextBtn.onclick=function(){go(i+1)};
+    actions.appendChild(nextBtn);
+  } else {
+    var open=document.createElement("a");
+    open.className="btn main";open.href=PRODUCT;open.textContent="Открыть с гидом";
+    actions.appendChild(open);
+    var raw=document.createElement("a");
+    raw.className="btn ghost";raw.href="index.html";raw.textContent="Без гида";
+    actions.appendChild(raw);
+  }
+}
+var start=parseInt(new URLSearchParams(location.search).get("step")||"0",10);
+go(isNaN(start)?0:start);
+document.addEventListener("keydown",function(e){
+  if(e.key==="ArrowRight"||e.key==="Enter"){e.preventDefault();if(i<steps.length-1)go(i+1)}
+  if(e.key==="ArrowLeft"){e.preventDefault();if(i>0)go(i-1)}
+});
+})();
+</script>
+</body>
+</html>

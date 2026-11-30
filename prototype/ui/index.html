@@ -3,184 +3,462 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Радар эмитента · Пульс</title>
+<title>Радар эмитента · личный сигнал</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f0f0f2;--card:#fff;--ink:#1a1a1a;--mute:#6b6b73;--line:#e4e4e8;
-  --link:#1771e6;--acc:#ffdd2d;--accink:#1a1a1a;--red:#e31227;--yel:#9a6700;--soft:#f5f5f7;
-  --nav:#fff;--chip:#f5f5f7;
+  --bg:#eef0f3;--card:#fff;--ink:#111318;--mute:#5c6470;--line:#e2e5ea;
+  --link:#0066ff;--acc:#ffdd2d;--accink:#111;--red:#e31227;--yel:#9a6700;
+  --soft:#f4f5f7;--ok:#0a7a32;--radius:16px;--shadow:0 1px 2px rgba(17,19,24,.06);
+  --bar-h:48px;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;padding-top:0;
+  background:var(--bg);color:var(--ink);
+  font:15px/1.45 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
 button{font:inherit;cursor:pointer}
-.topbar{background:#fff;border-bottom:1px solid var(--line);padding:10px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+button:focus-visible,a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+
+.demo-bar{
+  position:fixed;top:0;left:0;right:0;z-index:30;height:var(--bar-h);
+  display:none;align-items:center;justify-content:space-between;gap:10px;
+  padding:0 12px;background:#111318;color:#f2f2f2;font-size:12px;
+}
+.demo-bar .left{color:#a8adb6;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.demo-bar .right{display:flex;gap:8px;align-items:center;flex:none}
+.demo-bar a,.demo-bar button{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:32px;padding:0 12px;border-radius:10px;font-weight:700;font-size:12px;text-decoration:none;border:0;
+}
+.demo-bar .primary{background:var(--acc);color:var(--accink)}
+.demo-bar .ghost{background:transparent;color:#f2f2f2;border:1px solid rgba(255,255,255,.22)}
+
+.coach-scrim{
+  position:fixed;inset:0;z-index:38;display:none;pointer-events:none;
+  background:rgba(8,10,14,.32);
+}
+.coach-scrim.on{display:block}
+.coach{
+  position:fixed;z-index:46;pointer-events:auto;
+  width:min(400px,calc(100% - 28px));
+  background:#111318;color:#f5f5f7;border-radius:16px;padding:14px 15px 13px;
+  box-shadow:0 18px 48px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.08);
+  display:none;max-height:min(52vh,360px);overflow:auto;
+  left:50%;top:42%;transform:translate(-50%,-50%);
+}
+.coach.on{display:block}
+.coach.fresh{animation:coachIn .2s cubic-bezier(.2,.8,.2,1)}
+@keyframes coachIn{from{opacity:0}to{opacity:1}}
+.coach .kicker{
+  font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  color:#8b909a;margin:0 0 6px;
+}
+.coach b{display:block;font-size:15px;margin:0 0 5px;letter-spacing:-.02em}
+.coach p{margin:0 0 12px;font-size:13.5px;color:#c3c7cf;line-height:1.45}
+.coach .row{display:flex;gap:8px;align-items:center}
+.coach .go{
+  background:var(--acc);color:#111;border:0;border-radius:12px;
+  min-height:44px;padding:0 16px;font-weight:800;margin-left:auto;
+}
+.coach .skip{background:none;border:0;color:#8b909a;font-size:13px;min-height:44px;padding:0 10px;font-weight:600}
+.hl-pulse{
+  position:relative;z-index:42 !important;
+  outline:3px solid var(--acc);outline-offset:4px;border-radius:14px;
+  box-shadow:0 0 0 6px rgba(255,221,45,.2),0 10px 28px rgba(0,0,0,.12);
+  animation:pulseOut 1.5s ease infinite;
+}
+@keyframes pulseOut{0%,100%{outline-color:rgba(255,221,45,.95)}50%{outline-color:rgba(255,221,45,.35)}}
+
+.picker{display:none;gap:8px;flex-wrap:wrap;max-width:1100px;margin:0 auto;padding:12px 16px 0}
+.picker.show{display:flex}
+.picker button{
+  border:1px solid var(--line);background:#fff;border-radius:999px;
+  min-height:36px;padding:0 14px;font-size:12px;font-weight:600;color:var(--mute);
+}
+.picker button.on{background:#111318;color:#fff;border-color:#111318}
+
+.screen{display:none}.screen.on{display:block}
+
+.push-stage{
+  min-height:calc(100vh - var(--bar-h) - 80px);
+  display:flex;align-items:center;justify-content:center;padding:28px 16px;
+}
+.push-wrap{width:min(380px,100%)}
+.phone{
+  background:#0c0d10;border-radius:28px;padding:14px;
+  box-shadow:0 24px 60px rgba(17,19,24,.28);
+}
+.phone-notch{height:14px}
+.push-card{
+  background:#23252b;color:#f2f2f2;border-radius:16px;padding:14px;
+  cursor:pointer;border:0;width:100%;text-align:left;
+  transition:transform .12s ease, background .12s ease;
+}
+.push-card:hover{background:#2b2e35}
+.push-card:active{transform:scale(.985)}
+.push-card .row{display:flex;gap:12px;align-items:flex-start}
+.push-card .ico{
+  width:36px;height:36px;border-radius:10px;background:var(--acc);color:#111;
+  display:grid;place-items:center;font-weight:800;flex:none;
+}
+.push-card b{display:block;font-size:13px;font-weight:700}
+.push-card .body{display:block;font-size:13px;color:#c9ccd3;margin-top:3px;line-height:1.35}
+.push-card small{display:block;color:#8b909a;font-size:11px;margin-top:6px}
+.hint{
+  text-align:left;max-width:380px;margin:16px auto 0;
+  display:grid;gap:6px;color:var(--mute);font-size:13px;line-height:1.4;
+}
+.hint .hrow{
+  background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+}
+.hint .hrow b{color:var(--ink);font-weight:700;margin-right:4px}
+.side .sub + .sub{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+
+.topbar{
+  background:#fff;border-bottom:1px solid var(--line);
+  padding:12px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;
+}
 .brand{font-weight:800;letter-spacing:-.02em}
 .topbar nav{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
 .topbar nav b{color:var(--ink)}
-.subnav{background:#fff;border-bottom:1px solid var(--line);padding:8px 20px;display:flex;gap:14px;font-size:13px;color:var(--mute);overflow:auto}
-.subnav .on{color:var(--ink);font-weight:700;border-bottom:2px solid var(--acc);padding-bottom:6px}
-.wrap{max-width:1100px;margin:0 auto;padding:16px;display:grid;grid-template-columns:1fr 300px;gap:16px}
-@media(max-width:900px){.wrap{grid-template-columns:1fr}}
-.screen{display:none}.screen.on{display:block}
-/* PUSH phone */
-.push-stage{min-height:70vh;display:flex;align-items:center;justify-content:center;padding:24px}
-.phone{width:min(360px,100%);background:#111;border-radius:28px;padding:14px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
-.phone-notch{height:18px}
-.push-card{background:#2a2a2c;color:#f2f2f2;border-radius:16px;padding:12px;cursor:pointer;border:0;width:100%;text-align:left}
-.push-card .row{display:flex;gap:10px;align-items:flex-start}
-.push-card .ico{width:34px;height:34px;border-radius:8px;background:var(--acc);color:#111;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
-.push-card b{display:block;font-size:13px}
-.push-card span{display:block;font-size:13px;color:#cfcfd4;margin-top:2px}
-.push-card small{color:#8e8e93;font-size:11px}
-.hint{text-align:center;color:var(--mute);font-size:13px;margin-top:14px;max-width:360px}
-.flow{max-width:720px;margin:0 auto 8px;padding:0 16px;font-size:12px;color:var(--mute)}
-.flow b{color:var(--ink)}
-/* Post */
-.card{background:var(--card);border-radius:16px;padding:20px 22px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-.author{display:flex;gap:10px;align-items:center;margin-bottom:12px}
-.ava{width:40px;height:40px;border-radius:50%;background:linear-gradient(145deg,#ffdd2d,#f0c000);display:flex;align-items:center;justify-content:center;font-weight:800}
-.author .name{font-weight:700}
-.author .meta{font-size:12px;color:var(--mute)}
-.badge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:700;vertical-align:middle}
-.badge.red{background:#fde8ea;color:var(--red)}.badge.yellow{background:#fff6d9;color:var(--yel)}.badge.info{background:#eaf3ff;color:#175cd3}
-h1{font-size:28px;line-height:1.2;margin:0 0 14px;letter-spacing:-.02em}
-.hero{height:180px;border-radius:14px;background:linear-gradient(135deg,#0b1f3a,#1a4b8c 45%,#5ac8fa);margin:0 0 16px;position:relative;overflow:hidden}
-.hero:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 70% 40%,rgba(255,221,45,.35),transparent 45%)}
-.lead{font-weight:700;font-size:17px;margin:0 0 14px}
-.section{margin:18px 0}
-.section h2{font-size:18px;margin:0 0 8px}
-.quote{margin:10px 0;padding:12px 14px;border-left:3px solid var(--acc);background:var(--soft);border-radius:0 10px 10px 0}
-.callout{background:var(--soft);border-radius:12px;padding:14px;margin:16px 0}
-.callout b{display:block;margin-bottom:6px}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
-.chip{display:flex;align-items:center;gap:8px;background:var(--chip);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-width:140px;text-decoration:none;color:inherit}
-.chip .dot{width:28px;height:28px;border-radius:50%;background:#111;color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
-.chip .p{font-size:12px;color:var(--mute)}
-.chip .up{color:#0a7a32}.chip .dn{color:var(--red)}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
-.btn{border:0;border-radius:12px;padding:11px 14px;font-weight:700;min-height:42px}
+.subnav{
+  background:#fff;border-bottom:1px solid var(--line);
+  padding:0 20px;display:flex;gap:18px;font-size:13px;color:var(--mute);overflow:auto;
+}
+.subnav span{padding:12px 0;border-bottom:2px solid transparent;white-space:nowrap}
+.subnav .on{color:var(--ink);font-weight:700;border-bottom-color:var(--acc)}
+
+.wrap{
+  max-width:720px;margin:0 auto;padding:16px;
+  display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start;
+}
+body.show-extra .wrap{max-width:1100px;grid-template-columns:minmax(0,1fr) 292px}
+@media(max-width:900px){.wrap,body.show-extra .wrap{grid-template-columns:1fr;padding:12px}}
+
+.card{background:var(--card);border-radius:var(--radius);padding:20px 20px 18px;box-shadow:var(--shadow)}
+.side .card{margin-bottom:12px;padding:14px 15px}
+.side b{display:block;font-size:13px;letter-spacing:-.01em}
+.side .sub{font-size:12px;color:var(--mute);margin:7px 0 0;line-height:1.45}
+.side .sub strong{color:var(--ink);font-weight:700}
+.side .sub + .sub{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+
+.back{
+  border:0;background:none;color:var(--link);padding:0;margin:0 0 12px;
+  font-weight:600;min-height:40px;display:inline-flex;align-items:center;
+}
+.opened-from{margin:-4px 0 12px;color:var(--mute);font-size:13px}
+.noise,.sec-help,#screen-push{display:none}
+body.show-extra{padding-top:var(--bar-h)}
+body.show-extra .demo-bar{display:flex}
+body.show-extra .noise,body.show-extra .sec-help{display:block}
+body.show-extra nav.noise,body.show-extra .subnav.noise,body.show-extra .meta-row{display:flex}
+body.show-extra #screen-push.screen.on{display:block}
+body.show-extra .side.noise{display:block}
+
+.signal-head{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px}
+.signal-mark{
+  width:40px;height:40px;border-radius:12px;background:#111318;color:var(--acc);
+  display:grid;place-items:center;font-weight:800;flex:none;font-size:14px;
+}
+.signal-head .name{font-weight:700;font-size:15px}
+.signal-head .meta{font-size:12px;color:var(--mute);margin-top:3px;line-height:1.35}
+
+.title-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.badge{
+  display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;
+  font-size:11px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;
+}
+.badge.red{background:#fde8ea;color:var(--red)}
+.badge.yellow{background:#fff6d9;color:var(--yel)}
+.badge.info{background:#eaf3ff;color:#175cd3}
+h1{font-size:clamp(22px,3.2vw,28px);line-height:1.2;margin:0 0 8px;letter-spacing:-.03em;font-weight:800}
+.lead{font-weight:600;font-size:16px;margin:0 0 4px;line-height:1.4}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+  background:var(--soft);border:1px solid var(--line);font-size:12px;color:var(--mute);font-weight:600;
+}
+.pill strong{color:var(--ink);font-weight:700}
+
+.section{margin:20px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.section:first-of-type{margin-top:6px}
+.section h2{font-size:15px;margin:0 0 8px;font-weight:800;letter-spacing:-.01em}
+.quote{
+  margin:0;padding:12px 14px;border-left:3px solid var(--acc);
+  background:var(--soft);border-radius:0 10px 10px 0;font-size:14px;line-height:1.45;
+}
+.muted{color:var(--mute);font-size:13px;line-height:1.4}
+.section > .muted{margin:8px 0 0}
+.section .sec-help{margin:0 0 10px;font-size:12.5px;color:var(--mute);line-height:1.4}
+
+.facts{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0 0}
+.facts th,.facts td{border-top:1px solid var(--line);padding:9px 6px;vertical-align:top;text-align:left}
+.facts th{width:36%;color:var(--mute);font-weight:600}
+.list{margin:8px 0 0;padding-left:18px}
+.list li{margin:6px 0;line-height:1.4}
+.list.empty{list-style:none;padding:0;color:var(--mute);font-size:13px}
+
+.prompt-box{
+  margin:8px 0 0;padding:12px 14px;border-radius:12px;
+  background:#0f1218;color:#e8eaef;font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  white-space:pre-wrap;word-break:break-word;max-height:220px;overflow:auto;
+}
+.ask-list{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.ask-item{
+  border:1px solid var(--line);background:#fff;border-radius:12px;
+  min-height:40px;padding:8px 12px;font-size:12px;font-weight:600;text-align:left;max-width:100%;
+}
+.ask-item:hover{border-color:#c9ced6}
+
+.callout{background:var(--soft);border-radius:14px;padding:15px;margin:20px 0 0}
+.callout b{display:block;margin:0 0 6px;font-size:14px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+.btn{
+  border:0;border-radius:12px;padding:0 15px;font-weight:700;
+  min-height:44px;display:inline-flex;align-items:center;justify-content:center;
+}
 .btn.main{background:var(--acc);color:var(--accink)}
-.btn.ghost{background:#fff;border:1px solid var(--line)}
-.social{display:flex;gap:16px;color:var(--mute);font-size:13px;margin:8px 0 4px;align-items:center}
-.social button{background:none;border:0;color:inherit;padding:0}
-.disc{font-size:12px;color:var(--mute);margin-top:8px}
-.comments{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
-.comments h3{margin:0 0 10px;font-size:16px}
-.cinput{display:flex;gap:8px;margin-bottom:12px}
-.cinput input{flex:1;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--soft)}
-.comment{display:flex;gap:8px;margin:10px 0}
-.comment .bubble{background:var(--soft);border-radius:12px;padding:10px 12px;flex:1;font-size:13px}
-.comment .bubble b{display:block;margin-bottom:2px}
-.side .card{margin-bottom:12px}
-.side .sub{font-size:12px;color:var(--mute);margin:0 0 10px}
-.side .more{display:block;padding:10px 0;border-top:1px solid var(--line);font-size:13px;color:inherit;text-decoration:none}
-.side .more span{display:block;color:var(--mute);font-size:11px;margin-bottom:2px}
-.back{border:0;background:none;color:var(--link);padding:0 0 10px;font-weight:600}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#323236;color:#fff;padding:10px 14px;border-radius:12px;font-size:13px;opacity:0;transition:.2s;z-index:20}
+.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn:active{transform:scale(.98)}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+.chip{
+  display:flex;align-items:center;gap:8px;background:var(--soft);border:1px solid var(--line);
+  border-radius:12px;padding:8px 12px;min-height:44px;text-decoration:none;color:inherit;font-weight:600;font-size:13px;
+}
+.chip .dot{
+  width:28px;height:28px;border-radius:50%;background:#111;color:var(--acc);
+  display:grid;place-items:center;font-size:11px;font-weight:800;
+}
+.disc{font-size:12px;color:var(--mute);margin:12px 0 0;line-height:1.4}
+
+details.callout{cursor:pointer}
+details.callout summary{font-weight:700;list-style:none}
+details.callout summary::-webkit-details-marker{display:none}
+.comments{margin-top:12px}
+.cinput{display:flex;gap:8px;margin-bottom:12px;align-items:center}
+.cinput .ava{
+  width:32px;height:32px;border-radius:50%;background:#111;color:var(--acc);
+  display:grid;place-items:center;font-size:11px;font-weight:800;flex:none;
+}
+.cinput input{
+  flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;
+  min-height:44px;font:inherit;color:var(--mute);
+}
+.comment{display:flex;gap:8px;margin:10px 0;align-items:flex-start}
+.comment .ava{
+  width:28px;height:28px;border-radius:50%;background:#dfe3ea;color:#111;
+  display:grid;place-items:center;font-size:11px;font-weight:700;flex:none;
+}
+.comment .bubble{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;flex:1;font-size:13px}
+.comment .bubble b{display:block;margin-bottom:2px;font-size:12px}
+
+.links a{display:block;padding:10px 0;border-top:1px solid var(--line);font-size:14px;font-weight:600}
+.links a span{display:block;color:var(--mute);font-size:12px;font-weight:500;margin-top:2px}
+
+.toast{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%);
+  background:#323236;color:#fff;padding:10px 14px;border-radius:12px;font-size:13px;
+  opacity:0;transition:.2s;z-index:50;pointer-events:none;
+}
 .toast.show{opacity:1}
-.picker{max-width:720px;margin:0 auto;padding:8px 16px 0;display:flex;gap:8px;flex-wrap:wrap}
-.picker button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:12px}
-.picker button.on{background:#111;color:#fff;border-color:#111}
-.muted{color:var(--mute);font-size:13px}
-.list{margin:0;padding-left:18px}
-.list li{margin:4px 0}
+body.coach-open .toast{bottom:auto;top:max(60px, env(safe-area-inset-top));z-index:48}
+@media(max-width:480px){
+  .card{padding:16px 14px 14px;border-radius:14px}
+  .topbar,.subnav{padding-left:14px;padding-right:14px}
+  .actions{flex-direction:column;align-items:stretch}
+  .btn{width:100%;justify-content:center}
+}
 </style>
 </head>
 <body>
-<div class="flow" id="flowline">Цепочка: <b>API / MCP песочницы</b> → нейронка (событие + цитата) → код (аффектит?) → <b>пуш</b> → <b>пост Пульса</b></div>
-<div class="picker" id="picker"></div>
+<div class="demo-bar" id="demo-bar">
+  <span class="left">Лента — только сигналы: события облигаций и акции из избранного, если дневная цена сдвинулась минимум на 3%.</span>
+  <span class="right">
+    <a class="ghost" href="learn.html">Коротко</a>
+    <button type="button" class="primary" id="demo-start">Гид</button>
+  </span>
+</div>
 
-<section class="screen on" id="screen-push">
+<div class="coach-scrim" id="coach-scrim" hidden></div>
+<div class="coach" id="coach" role="dialog" aria-modal="true" aria-labelledby="coach-title" aria-live="polite">
+  <div class="kicker">Гид · <span id="coach-n">—</span></div>
+  <b id="coach-title">—</b>
+  <p id="coach-text">—</p>
+  <div class="row">
+    <button class="skip" type="button" id="coach-skip">Стоп</button>
+    <button class="go" type="button" id="coach-go">Дальше</button>
+  </div>
+</div>
+
+<div class="picker" id="case-picker" aria-label="Кейсы"></div>
+
+<section class="screen" id="screen-push">
   <div class="push-stage">
-    <div>
-      <div class="phone">
+    <div class="push-wrap">
+      <div class="phone" id="push-phone">
         <div class="phone-notch"></div>
         <button class="push-card" id="push-card" type="button">
           <div class="row">
             <div class="ico">Т</div>
             <div>
               <b id="push-title">Радар эмитента</b>
-              <span id="push-body">Загрузка…</span>
-              <small>сейчас · Т‑Инвестиции</small>
+              <span class="body" id="push-body">Загрузка…</span>
+              <small id="push-when">— · пуш-сообщение эмулировано</small>
             </div>
           </div>
         </button>
       </div>
-      <p class="hint">Пуш только если событие <b>аффектит</b> держателя (проверенная цитата + красный/жёлтый). Нажмите на уведомление → пост в Пульсе.</p>
+      <div class="hint noise" id="push-hint">
+        <div class="hrow"><b>Почему одна бумага.</b> В сборке три облигации из избранного. У двух ОФЗ события нет, страница их скрывает. Остаётся Монополия.</div>
+        <div class="hrow"><b>Откуда текст.</b> Алерт в Telegram — дословная цитата с e-disclosure.ru и кнопка на эту карточку. В файле раскрытий такого сообщения нет, поэтому в чат ничего не уходит.</div>
+        <div class="hrow"><b>Что на экране.</b> Монополия собрана из кода выплаты API, не из центра раскрытия. Это не тот текст, который должен прийти в Telegram.</div>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="screen" id="screen-post">
+<section class="screen on" id="screen-post">
   <div class="topbar">
     <div class="brand">Т‑Инвестиции</div>
-    <nav><span>Портфель</span><span>Каталог</span><b>Пульс</b><span>Аналитика</span><span>Скринер</span></nav>
+    <nav class="noise"><span>Портфель</span><span>Каталог</span><b>Радар</b><span>Аналитика</span></nav>
   </div>
-  <div class="subnav"><span class="on">Пост</span><span>Лента</span><span>Профиль автора</span></div>
+  <div class="subnav noise">
+    <span class="on">Личный сигнал</span>
+    <span>Мои бумаги</span>
+    <span>Избранное</span>
+  </div>
   <div class="wrap">
     <main class="card" id="post">
-      <button class="back" id="back-push" type="button">← к пушу</button>
-      <div class="author">
-        <div class="ava">Р</div>
+      <button class="back noise" id="back-push" type="button">← к пуш-сообщению</button>
+      <p class="opened-from" id="opened-from" hidden>Открыто из уведомления Радара</p>
+
+      <div class="signal-head noise">
+        <div class="signal-mark">Р</div>
         <div>
-          <div class="name">Радар эмитента <span class="badge" id="lvl">Срочно</span></div>
+          <div class="name">Личный сигнал · не канал</div>
           <div class="meta" id="when">—</div>
         </div>
       </div>
+
+      <div class="title-row">
+        <span class="badge red" id="level-badge">Важно</span>
+        <span class="pill" id="paper-pill"><strong>Бумага</strong></span>
+      </div>
       <h1 id="title">—</h1>
-      <div class="hero" aria-hidden="true"></div>
-      <p class="lead" id="lead">—</p>
+      <p class="lead noise" id="lead">—</p>
+      <div class="meta-row noise">
+        <span class="pill" id="time-pill">Время API: —</span>
+        <span class="pill" id="scope-pill">Только тебе</span>
+      </div>
+
       <div class="section">
         <h2>Что случилось</h2>
-        <p id="what">—</p>
+        <p class="sec-help">Дословная фраза из текста события. Программа ищет совпадение; без него сигнала не было бы. ИИ цитату не сочиняет.</p>
         <div class="quote" id="quote">—</div>
-        <p class="muted" id="quote-meta">Цитату сверяет код, не нейросеть.</p>
+        <p class="muted noise" id="quote-meta"></p>
       </div>
-      <div class="section">
-        <h2>Почему это важно держателю</h2>
-        <p id="why">—</p>
+
+      <div class="section noise" id="facts-section">
+        <h2>Факты</h2>
+        <p class="sec-help">Сухие поля из события и правил — без интерпретации модели.</p>
+        <table class="facts" id="facts"><tbody></tbody></table>
       </div>
-      <div class="section">
-        <h2>Чего мы не знаем</h2>
+
+      <div class="section" id="for-you-block">
+        <h2>Для тебя</h2>
+        <p class="sec-help">Штуки и доля — только из выгрузки портфеля. Если позиции нет, суммы не показываем.</p>
+        <p id="for-you">—</p>
+        <table class="facts noise" id="holder-facts"><tbody></tbody></table>
+        <p class="muted noise" id="for-you-meta"></p>
+      </div>
+
+      <div class="section" id="agent-block">
+        <h2>Что сделать</h2>
+        <p class="sec-help">Три шага: что проверить сейчас → что сделать потом → чего ждать. Не «покупай / продавай». Не ИИР.</p>
+        <p id="agent-summary">—</p>
+        <table class="facts noise" id="agent-facts"><tbody></tbody></table>
+        <ul class="list noise" id="agent-scenarios"></ul>
+      </div>
+
+      <div class="section noise" id="trust-block">
+        <h2>Почему этому можно верить</h2>
+        <p class="sec-help">Откуда событие, нашлась ли цитата в тексте программой, кто поставил важность (правила, не модель).</p>
+        <table class="facts" id="trust-facts"><tbody></tbody></table>
+      </div>
+
+      <div class="section noise" id="links-section">
+        <h2>Куда дальше</h2>
+        <p class="sec-help">Исходники и карточка бумаги — сверить самому.</p>
+        <div class="links" id="links"></div>
+      </div>
+
+      <div class="section noise">
+        <h2>Чего не знаем</h2>
+        <p class="sec-help">Честный список пробелов. Лучше пустое, чем выдумка.</p>
         <ul class="list" id="unknown"></ul>
       </div>
+
+      <div class="section noise" id="llm-block">
+        <h2>Что уходит в модель</h2>
+        <p class="sec-help">Точный текст запроса. Скрывать нельзя — жюри и банк видят вход.</p>
+        <p class="muted" id="llm-meta"></p>
+        <div class="prompt-box" id="llm-prompt">—</div>
+        <p class="muted" style="margin-top:12px">Три готовых вопроса ассистенту. Клик копирует текст и открывает ассистента:</p>
+        <ul class="list" id="llm-suggestions" hidden></ul>
+        <div class="ask-list" id="ask-list"></div>
+      </div>
+
       <div class="callout">
-        <b>Удобный следующий шаг</b>
-        <p class="muted" style="margin:0 0 10px">Не наш чат: у Т‑Инвестиций уже есть нейронка. Мы подставляем готовый вопрос про эту бумагу и это событие.</p>
+        <b class="noise">Дальше</b>
+        <p class="muted noise" style="margin:0">Дальше — страница этой бумаги в Т-Инвестициях. Заявку создаёте вы сами.</p>
         <div class="actions">
-          <button class="btn main" id="ask" type="button">Спросить ассистента</button>
-          <button class="btn ghost" id="open-bond" type="button">Открыть бумагу</button>
+          <button class="btn main" id="open-bond" type="button">Открыть бумагу</button>
+          <button class="btn ghost noise" id="ask" type="button">Отправить промпт</button>
+          <button class="btn ghost noise" id="open-port" type="button">Портфель</button>
         </div>
       </div>
-      <div class="chips" id="chips"></div>
-      <div class="social">
-        <button type="button" id="like">♡ Нравится</button>
-        <span>💬 2</span>
-        <span>↗</span>
-      </div>
-      <p class="disc">Не индивидуальная инвестиционная рекомендация. Данные цены — песочница T‑Invest API/MCP.</p>
-      <div class="comments">
-        <h3>Комментарии</h3>
-        <div class="cinput"><div class="ava" style="width:32px;height:32px;font-size:12px">В</div><input placeholder="Ваш комментарий…" disabled></div>
-        <div class="comment"><div class="ava" style="width:28px;height:28px;font-size:11px">И</div><div class="bubble"><b>Инвестор_ВДО</b>Наконец ссылка на бумагу прямо в посте — сразу открыл график.</div></div>
-        <div class="comment"><div class="ava" style="width:28px;height:28px;font-size:11px">Н</div><div class="bubble"><b>hold_bonds</b>Пуш короткий, а детали в Пульсе. Ассистенту кинул готовый вопрос — удобно.</div></div>
-      </div>
+
+      <div class="chips noise" id="chips"></div>
+      <p class="disc">Не ИИР. Решение всегда за тобой.</p>
+
+      <details class="callout noise" id="thread-fold">
+        <summary><span id="thread-title">Общие комментарии (демо)</span></summary>
+        <p class="muted" id="thread-sub" style="margin-top:8px">—</p>
+        <p class="muted" id="thread-meta">—</p>
+        <p class="muted" id="thread-privacy">—</p>
+        <form class="cinput" id="comment-form">
+          <div class="ava">В</div>
+          <input id="comment-body" maxlength="500" placeholder="Комментарий сохранится в базе" required>
+          <button class="btn ghost" type="submit">Отправить</button>
+        </form>
+        <div class="comments" id="thread-comments"></div>
+      </details>
     </main>
-    <aside class="side">
+
+    <aside class="side noise">
       <div class="card">
-        <div class="author" style="margin:0">
-          <div class="ava">Р</div>
-          <div><div class="name">Радар эмитента</div><div class="meta">События по бумагам из Избранного</div></div>
-        </div>
-        <p class="sub">Пишем только если событие аффектит. Цитата проверена. MCP/песочница — цены и события облигаций.</p>
-        <button class="btn ghost" style="width:100%" type="button" disabled>Вы подписаны</button>
+        <b>Личный сигнал, не канал</b>
+        <p class="sub"><strong>Что.</strong> Разбор под твои бумаги (Избранное / портфель).</p>
+        <p class="sub"><strong>Зачем.</strong> Не искать своё в ленте «для всех».</p>
+        <p class="sub"><strong>Общее.</strong> Только комментарии внизу — без сумм.</p>
       </div>
       <div class="card">
-        <b>Ещё от автора</b>
-        <a class="more" href="#"><span>сегодня</span>Как читаем раскрытие: цитата → уровень → пуш</a>
-        <a class="more" href="#"><span>вчера</span>Что такое код TD в API облигаций</a>
-        <a class="more" href="#"><span>27.11</span>Почему не парсим e-disclosure</a>
+        <b>Конвейер</b>
+        <p class="sub">Прогон: python run.py watch. События — боевой GetBondEvents. Портфель и избранное — боевой MCP. В браузере токена нет.</p>
+        <p class="sub">Журнал и комментарии — Postgres. Пуш на экране — макет. В Telegram уходит только цитата из сообщения центра раскрытия. В этой сборке такого сообщения нет.</p>
+      </div>
+      <div class="card">
+        <b>Журнал сигналов</b>
+        <table class="facts" id="my-signals"><tbody></tbody></table>
+        <p class="sub" id="my-signals-note">—</p>
       </div>
     </aside>
   </div>
@@ -191,10 +469,30 @@ h1{font-size:28px;line-height:1.2;margin:0 0 14px;letter-spacing:-.02em}
 (function(){
 "use strict";
 var posts=[], cur=0;
-var LEVEL={red:"Срочно",yellow:"Внимание",info:"К сведению"};
+var LEVEL={red:"Важно",yellow:"Внимание",info:"К сведению"};
 function $(s){return document.querySelector(s)}
 function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},2200)}
-function fmtDate(s){if(!s)return"";var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s);return m?m[3]+"."+m[2]+"."+m[1]:s}
+function fmtDate(s){
+  if(!s)return"";
+  var m=/^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}):(\d{2})(?::\d{2})?(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?)?/.exec(String(s).trim());
+  if(!m)return String(s);
+  var d=m[3]+"."+m[2]+"."+m[1];
+  if(m[4]==null)return d;
+  var h=+m[4], mi=+m[5], tz=m[6];
+  if(tz){
+    try{
+      var iso=String(s).trim().replace(" ","T");
+      if(/Z$/.test(iso))iso=iso.slice(0,-1)+"+00:00";
+      var dt=new Date(iso);
+      if(!isNaN(dt.getTime())){
+        var parts=new Intl.DateTimeFormat("ru-RU",{timeZone:"Europe/Moscow",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(dt);
+        var get=function(t){for(var i=0;i<parts.length;i++)if(parts[i].type===t)return parts[i].value;return""};
+        return get("day")+"."+get("month")+"."+get("year")+" "+get("hour")+":"+get("minute");
+      }
+    }catch(e){}
+  }
+  return d+" "+(h<10?"0"+h:h)+":"+(mi<10?"0"+mi:mi);
+}
 function aliceUrl(prompt){
   return "https://ya.ru/alice?alice_deeplink="+encodeURIComponent(JSON.stringify({text:prompt||""}));
 }
@@ -203,8 +501,12 @@ function copyText(t){
   return Promise.reject();
 }
 function show(id){
+  var prev=document.querySelector(".screen.on");
+  var changing=!prev||prev.id!==id;
   document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("on",s.id===id)});
-  window.scrollTo(0,0);
+  // Скролл наверх только при смене экрана вне гида. В DEMO гид сам мягко подводит цель — scrollTo(0,0) дёргает.
+  if(changing && !demoActive) window.scrollTo({top:0,left:0,behavior:"auto"});
+  return changing;
 }
 function affecting(){
   return posts.filter(function(c){return c.affects!==false && c.verified && c.level!=="info" && c.event_type && c.event_type!=="none"});
@@ -214,66 +516,439 @@ function pickList(){
   return list.length?list:posts.filter(function(c){return c.event_type&&c.event_type!=="none"});
 }
 function current(){return pickList()[cur]||posts[0]}
-function renderPicker(){
-  var box=$("#picker");box.textContent="";
-  pickList().forEach(function(c,i){
-    var b=document.createElement("button");
-    b.textContent=(c.ticker||c.issuer_name)+" · "+(LEVEL[c.level]||"");
-    if(i===cur)b.className="on";
-    b.onclick=function(){cur=i;paintPush();show("screen-push")};
-    box.appendChild(b);
+function mySignalsSummary(){
+  var list=pickList();
+  var total=list.length;
+  var red=list.filter(function(c){return c.level==="red"}).length;
+  var yellow=list.filter(function(c){return c.level==="yellow"}).length;
+  var accepted=list.filter(function(c){return c.verified}).length;
+  return {
+    total:total,accepted:accepted,red:red,yellow:yellow,
+    false_alarms:Math.max(total-accepted,0),
+    quality:total?Math.round(accepted/total*100)+"% с проверенной цитатой":"—"
+  };
+}
+function fillList(id, items){
+  var ul=$(id); if(!ul) return;
+  ul.textContent="";
+  if(!items||!items.length){
+    ul.classList.add("empty");
+    ul.textContent="Нет данных";
+    return;
+  }
+  ul.classList.remove("empty");
+  items.forEach(function(u){
+    var li=document.createElement("li");
+    li.textContent=u;
+    ul.appendChild(li);
   });
 }
-function paintPush(){
-  var c=current();if(!c)return;
-  $("#push-title").textContent=c.push_title||("Радар · $"+(c.ticker||"BOND")+" · "+(LEVEL[c.level]||""));
-  $("#push-body").textContent=c.push_body||((c.headline||c.what_happened||"")+" Открыть пост.");
+function fillFacts(id, items){
+  var tb=$(id).querySelector("tbody");tb.textContent="";
+  (items||[]).forEach(function(f){
+    var tr=document.createElement("tr");
+    var th=document.createElement("th");th.textContent=f.k||"";
+    var td=document.createElement("td");td.textContent=f.v||"";
+    tr.appendChild(th);tr.appendChild(td);tb.appendChild(tr);
+  });
 }
+function chip(label, url){
+  var a=document.createElement("a");a.className="chip";a.href=url||"#";a.target="_blank";a.rel="noopener";
+  var dot=document.createElement("div");dot.className="dot";dot.textContent="$";
+  var t=document.createElement("div");
+  t.appendChild(Object.assign(document.createElement("b"),{textContent:label}));
+  a.appendChild(dot);a.appendChild(t);return a;
+}
+function assistantButton(label, prompt){
+  var b=document.createElement("button");b.type="button";b.className="ask-item";b.textContent=label;
+  b.title=prompt;
+  b.onclick=function(){
+    copyText(prompt).then(function(){toast("Вопрос скопирован")}).catch(function(){});
+    window.open(aliceUrl(prompt),"_blank","noopener");
+  };
+  return b;
+}
+function paintPush(){
+  var c=current();
+  if(!c){
+    $("#push-title").textContent="Радар";
+    $("#push-body").textContent="В позициях облигаций нет, и в этой сборке нет карточки по избранному. Суммы не выдуманы.";
+    $("#push-when").textContent="снимок портфеля MCP · пуш-сообщение эмулировано";
+    return;
+  }
+  $("#push-title").textContent=c.push_title||("Радар · $"+(c.ticker||"BOND"));
+  $("#push-body").textContent=c.push_body||((c.headline||c.what_happened||"")+" Открыть разбор.");
+  $("#push-when").textContent=(fmtDate(c.source_date)||"время API")+" · пуш-сообщение эмулировано";
+}
+var ASK_LABELS=[
+  "1. Объясни, что случилось",
+  "2. Какие сроки смотреть",
+  "3. Что ещё проверить официально"
+];
 function paintPost(){
   var c=current();if(!c)return;
-  var lvl=LEVEL[c.level]||"К сведению";
-  var badge=$("#lvl");badge.textContent=lvl;badge.className="badge "+(c.level||"info");
-  $("#when").textContent=fmtDate(c.source_date)+" · по бумаге из Избранного · песочница T‑Invest";
-  $("#title").textContent=c.headline||("Событие по "+(c.instrument_name||c.issuer_name));
+  var when=fmtDate(c.source_date)||"—";
+  $("#when").textContent=when+" · только тебе · Избранное / портфель";
+  $("#time-pill").innerHTML="<strong>Время API</strong>&nbsp;"+when;
+  $("#paper-pill").innerHTML="<strong>"+(c.ticker||"BOND")+"</strong>&nbsp;"+(c.instrument_name||c.issuer_name||"");
+  var lvl=c.level||"info";
+  var badge=$("#level-badge");
+  badge.className="badge "+lvl;
+  badge.textContent=LEVEL[lvl]||lvl;
+  $("#title").textContent=c.headline||("Событие: "+(c.instrument_name||c.issuer_name));
   $("#lead").textContent=c.what_happened||c.headline||"";
-  $("#what").textContent="Эмитент раскрыл событие типа «"+(c.event_type||"—")+"». Ниже — дословная цитата из сообщения.";
-  $("#quote").textContent=c.quote?("«"+c.quote+"»"):"Цитата не подтверждена — пост как факт не публикуем.";
-  $("#quote-meta").textContent=c.verified?"Цитата сверена с текстом сообщения кодом.":"Цитата не прошла проверку.";
-  $("#why").textContent=(c.impact&&c.impact.text)||"Сигнал для держателя: см. уровень и неизвестные ниже.";
-  var ul=$("#unknown");ul.textContent="";
-  (c.unknown||[]).slice(0,5).forEach(function(u){var li=document.createElement("li");li.textContent=u;ul.appendChild(li)});
+  $("#quote").textContent=c.quote?("«"+c.quote+"»"):"";
+  $("#quote-meta").textContent=(c.source_url||"").indexOf("tinvest://candle/")===0
+    ?"Фраза с двумя ценами закрытия и процентом. Программа сверила её с текстом свечей T-Invest. Это не сообщение центра раскрытия."
+    :(c.verified
+    ?"Цитату нашла программа в тексте события (совпадение строки). Важность — фиксированные правила: коды невыплаты D/TD = красный/Важно. Не догадка модели."
+    :"Без совпадения цитаты в тексте события сигнала не было бы. Смотри исходный документ.");
+
+  var fy=c.for_you||c.position_text||"";
+  $("#for-you").textContent=fy;
+  var hp=c.holder_position||{};
+  var srcLabel=hp.position_source==="rest"?"портфель REST":(hp.position_source==="mcp"?"портфель MCP":"выгрузка");
+  var holderRows=[];
+  if(hp.in_portfolio){
+    holderRows.push({k:"Источник",v:srcLabel});
+    if(hp.qty!=null) holderRows.push({k:"В портфеле",v:hp.qty+" шт"});
+    if(hp.notional_rub!=null) holderRows.push({k:"Стоимость",v:String(hp.notional_rub)+" ₽"});
+    if(hp.portfolio_share_pct!=null) holderRows.push({k:"Доля в портфеле",v:String(hp.portfolio_share_pct)+"%"});
+    if(hp.next_coupon_rub) holderRows.push({k:"Ближайший купон",v:"≈ "+hp.next_coupon_rub+" ₽"});
+  } else if(hp.in_favorites){
+    holderRows.push({k:"Источник",v:srcLabel});
+    holderRows.push({k:"Где бумага",v:"В избранном"});
+    holderRows.push({k:"Позиция",v:"Нет. Доля портфеля не считается"});
+    if(hp.portfolio_total_rub!=null) holderRows.push({k:"Оценка счетов, ₽",v:String(hp.portfolio_total_rub)});
+    if(hp.last_price||c.last_price) holderRows.push({k:"Последняя цена",v:hp.last_price||c.last_price});
+  } else {
+    holderRows.push({k:"Позиция",v:"Нет в портфеле и в избранном. Суммы не показываем"});
+  }
+  fillFacts("#holder-facts", holderRows);
+  if(hp.in_portfolio){
+    $("#for-you-meta").textContent="Цифры позиции из выгрузки («"+srcLabel+"»). Важность — правила, не модель.";
+  } else if(hp.in_favorites){
+    $("#for-you-meta").textContent="Бумага в избранном ("+srcLabel+"). Позиции нет — выдуманные штуки и суммы не рисуем. Важность — правила.";
+  } else if(c.for_you_source==="llm"){
+    $("#for-you-meta").textContent="Текст блока собрала модель по фактам. Важность — правила (D/TD = Важно), не модель.";
+  } else {
+    $("#for-you-meta").textContent="Текст блока — правила / расчёт. Важность — правила.";
+  }
+
+  var aa=c.agent_assessment||{};
+  var step=aa.first_step||aa.summary||"";
+  $("#agent-summary").textContent=step;
+  $("#agent-block").hidden=!step;
+  var quoteBox=$("#quote");
+  if(quoteBox){
+    var quoteSec=quoteBox.closest(".section");
+    if(quoteSec) quoteSec.hidden=!c.quote;
+  }
+  $("#for-you-block").hidden=!fy;
+  fillFacts("#agent-facts",[
+    aa.first_step?{k:"Сейчас проверить",v:aa.first_step}:null,
+    aa.next_step?{k:"Потом сделать",v:aa.next_step}:null,
+    aa.watchlist?{k:"Ждать / следить",v:aa.watchlist}:null,
+    aa.position_context?{k:"Контекст позиции",v:aa.position_context}:null,
+    (aa.unknowns&&aa.unknowns[0])?{k:"Неясно",v:aa.unknowns.join("; ")}:null
+  ].filter(Boolean));
+  fillList("#agent-scenarios", aa.scenarios||[]);
+
+  var tr=c.trust_report||{};
+  fillFacts("#trust-facts",[
+    tr.source_type?{k:"Источник",v:tr.source_type}:null,
+    {k:"Цитата",v:tr.quote_checked?"найдена программой в тексте события":"не подтверждена"},
+    tr.evidence_count!=null?{k:"Фактов",v:String(tr.evidence_count)}:null,
+    {k:"Важность",v:"фиксированные правила (D/TD = Важно), не модель"},
+    tr.limitations?{k:"Лимит",v:tr.limitations}:null
+  ].filter(Boolean));
+
+  fillList("#unknown", (c.unknown||[]).slice(0,4));
+  var facts=(c.post_facts||[]).map(function(f){
+    var k=f.k||"", v=f.v||"";
+    if(/дата|время|когда/i.test(k)) v=fmtDate(v)||v;
+    return {k:k,v:v};
+  });
+  fillFacts("#facts", facts);
+
+  var links=$("#links");links.textContent="";
+  (c.post_links||[]).forEach(function(L){
+    var a=document.createElement("a");a.href=L.url||"#";a.target="_blank";a.rel="noopener";
+    a.appendChild(document.createTextNode(L.label||L.url||"ссылка"));
+    if(L.why){var s=document.createElement("span");s.textContent=L.why;a.appendChild(s)}
+    links.appendChild(a);
+  });
+  if(!(c.post_links||[]).length){
+    links.innerHTML='<span class="muted">Ссылок нет</span>';
+  }
+
   var chips=$("#chips");chips.textContent="";
-  var a=document.createElement("a");a.className="chip";a.href=c.instrument_url||"#";a.target="_blank";a.rel="noopener";
-  var dot=document.createElement("div");dot.className="dot";dot.textContent="$";
-  var mid=document.createElement("div");
-  var chg=String(c.price_change||"");
-  var cls=chg.indexOf("-")===0?"dn":"up";
-  var t=document.createElement("div");
-  t.appendChild(Object.assign(document.createElement("b"),{textContent:c.instrument_name||c.ticker||"Бумага"}));
-  var p=document.createElement("div");p.className="p";
-  p.appendChild(document.createTextNode((c.last_price||"цена из API")+" "));
-  var sp=document.createElement("span");sp.className=cls;sp.textContent=chg;p.appendChild(sp);
-  t.appendChild(p);a.appendChild(dot);a.appendChild(t);chips.appendChild(a);
+  chips.appendChild(chip(c.instrument_name||c.ticker||"Бумага", c.instrument_url));
+
+  var prompt=c.assistant_prompt||"";
+  $("#llm-prompt").textContent=prompt||"Промпт для этого кейса не собран.";
+  $("#llm-meta").textContent=prompt?"Точный текст запроса в модель. Кнопка копирует и открывает ассистента.":"";
   $("#ask").onclick=function(){
-    var p=c.assistant_prompt||"";
-    copyText(p).then(function(){toast("Вопрос скопирован")}).catch(function(){});
-    window.open(aliceUrl(p),"_blank","noopener");
+    copyText(prompt).then(function(){toast("Промпт скопирован")}).catch(function(){});
+    window.open(aliceUrl(prompt),"_blank","noopener");
   };
+  var askList=$("#ask-list");askList.textContent="";
+  (c.assistant_suggestions||[]).forEach(function(q,i){
+    askList.appendChild(assistantButton(ASK_LABELS[i]||("Вопрос "+(i+1)), q));
+  });
+
   $("#open-bond").onclick=function(){window.open(c.instrument_url||"#","_blank","noopener")};
+  $("#open-port").onclick=function(){window.open("https://www.tbank.ru/invest/portfolio/","_blank","noopener")};
+
+  var ms=(c.my_signals&&c.my_signals.total!=null)?c.my_signals:mySignalsSummary();
+  var srcDash=ms.position_source==="rest"?"портфель REST":(ms.position_source==="mcp"?"портфель MCP":"");
+  fillFacts("#my-signals",[
+    srcDash?{k:"Источник",v:srcDash}:null,
+    ms.bonds_n!=null?{k:"Облигаций в позициях",v:String(ms.bonds_n)}:null,
+    ms.favorites_bonds_n!=null?{k:"Облигаций в избранном",v:String(ms.favorites_bonds_n)}:null,
+    ms.portfolio_total_rub!=null?{k:"Оценка счетов, ₽",v:String(ms.portfolio_total_rub)}:null,
+    ms.total!=null?{k:"Карточек в сборке",v:String(ms.total)}:null,
+    ms.accepted!=null?{k:"С цитатой",v:String(ms.accepted)}:null,
+    ms.red!=null?{k:"Red",v:String(ms.red)}:null,
+    ms.yellow!=null?{k:"Yellow",v:String(ms.yellow)}:null,
+    ms.false_alarms!=null?{k:"Ложных",v:String(ms.false_alarms)}:null,
+    ms.last_outcome?{k:"Последний прогон",v:ms.last_outcome==="nothing_new"?"нового нет":(ms.last_outcome==="baseline"?"первый снимок":"есть изменение")}:null,
+    ms.store?{k:"База",v:ms.store==="postgres"?"Postgres":"SQLite"}:null
+  ].filter(Boolean));
+  $("#my-signals-note").textContent=(ms.quality||"")+(ms.note?(" · "+ms.note):"");
+
+  var th=c.event_thread||{};
+  $("#thread-title").textContent=th.title||"Общее обсуждение";
+  $("#thread-sub").textContent=th.subtitle||"Единственная общая часть. Разбор выше — только твой.";
+  $("#thread-meta").textContent=th.comments_hint||(th.demo?"Демо-комментарии. Не живой тред.":"");
+  $("#thread-privacy").textContent=th.privacy||"Позиции и суммы в комментарии не попадают.";
+  loadComments(c);
+}
+
+function renderComments(list){
+  var tc=$("#thread-comments");
+  if(!tc) return;
+  tc.textContent="";
+  if(!list.length){
+    var empty=document.createElement("p");
+    empty.className="muted";
+    empty.textContent="Пока пусто. Отправленный комментарий пишется в базу и остаётся после обновления страницы.";
+    tc.appendChild(empty);
+    return;
+  }
+  list.forEach(function(item){
+    var text=typeof item==="string"?item:(item.body||"");
+    var author=typeof item==="string"?"Держатель":(item.author||"Вы");
+    var row=document.createElement("div");row.className="comment";
+    var av=document.createElement("div");av.className="ava";av.textContent=(author||"В").slice(0,1);
+    var bub=document.createElement("div");bub.className="bubble";
+    var b=document.createElement("b");b.textContent=author;
+    bub.appendChild(b);
+    bub.appendChild(document.createTextNode(text));
+    if(item&&item.created_at){
+      var t=document.createElement("div");t.className="muted";t.textContent=item.created_at;
+      bub.appendChild(t);
+    }
+    row.appendChild(av);row.appendChild(bub);tc.appendChild(row);
+  });
+}
+function loadComments(c){
+  var key=((c.event_thread||{}).thread_key)||c.ticker||"card";
+  var form=$("#comment-form");
+  if(form) form.dataset.thread=key;
+  fetch("/api/comments?thread="+encodeURIComponent(key))
+    .then(function(r){return r.json()})
+    .then(function(data){renderComments(data.comments||[])})
+    .catch(function(){renderComments([])});
+}
+var commentFormBound=false;
+function bindCommentForm(){
+  if(commentFormBound) return;
+  var form=$("#comment-form");
+  if(!form) return;
+  commentFormBound=true;
+  form.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var body=$("#comment-body").value.trim();
+    var key=form.dataset.thread||"";
+    if(!body||!key) return;
+    fetch("/api/comments", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({thread_key:key, author:"Вы", body:body})
+    }).then(function(r){return r.json()}).then(function(){
+      $("#comment-body").value="";
+      loadComments(current());
+    }).catch(function(){toast("База недоступна: открой страницу через python run.py serve")});
+  });
+}
+bindCommentForm();
+
+var demoStep=0, demoActive=false;
+var demoSteps=[
+  {title:"Пуш-сообщение",text:"Живое уведомление приходит в Telegram, кнопка открывает этот разбор. На экране — тот же текст, чтобы зал видел его без вашего чата.",screen:"screen-push",hl:"#push-phone",auto:false},
+  {title:"Открыть разбор",text:"Нажми пуш-сообщение → личный разбор. Это не канал и не пост для ленты.",screen:"screen-push",hl:"#push-card",auto:"push"},
+  {title:"Цитата из события",text:"Дословная фраза из текста события. Её ищет программа (совпадение строки). Без совпадения сигнала нет. ИИ цитату не сочиняет.",screen:"screen-post",hl:"#quote",auto:false},
+  {title:"Масштаб для тебя",text:"Штуки, сумма и доля — только если бумага есть в портфеле (снимок MCP или REST, если MCP не ответил). В избранном без позиции суммы не рисуем.",screen:"screen-post",hl:"#for-you-block",auto:false},
+  {title:"Шаги агента",text:"Сейчас проверить → потом сделать → ждать/следить. Не совет «продай» и не ИИР.",screen:"screen-post",hl:"#agent-block",auto:false},
+  {title:"Текст в модель",text:"Точный запрос, который уходит в LLM. Банку и жюри видно вход целиком. Скрывать нельзя.",screen:"screen-post",hl:"#llm-block",auto:false},
+  {title:"Дальше в приложении",text:"Открыть карточку бумаги и сверить дату выплаты. Решение всегда за тобой. Не ИИР.",screen:"screen-post",hl:"#open-bond",auto:false}
+];
+function clearHL(){document.querySelectorAll(".hl-pulse").forEach(function(n){n.classList.remove("hl-pulse")})}
+function preferCase(tickers){
+  var list=pickList();
+  for(var t=0;t<tickers.length;t++){
+    for(var i=0;i<list.length;i++){
+      if(String(list[i].ticker||"").toUpperCase().indexOf(tickers[t])>=0){cur=i;return}
+    }
+  }
+}
+function centerCoach(){
+  var box=$("#coach");
+  // CSS: left 50% / top 42% / translate(-50%,-50%) — плашка всегда по центру экрана
+  box.style.left="";
+  box.style.top="";
+  box.style.transform="";
+}
+function softRevealTarget(el){
+  if(!el) return false;
+  var r=el.getBoundingClientRect();
+  var vh=window.innerHeight, bar=48, pad=20;
+  // Цель видна в «окне» под/над центрированной плашкой — не трогаем скролл
+  if(r.top>=bar+pad && r.bottom<=vh-pad) return false;
+  try{el.scrollIntoView({behavior:"smooth",block:"nearest",inline:"nearest"})}catch(e){}
+  return true;
+}
+function hideCoachUi(){
+  clearHL();
+  var box=$("#coach");
+  var scrim=$("#coach-scrim");
+  box.classList.remove("on","fresh");
+  box.style.left="";box.style.top="";box.style.transform="";
+  if(scrim){scrim.classList.remove("on");scrim.hidden=true}
+  document.body.classList.remove("coach-open");
+}
+function paintCoach(){
+  var box=$("#coach");
+  var scrim=$("#coach-scrim");
+  if(!demoActive){hideCoachUi();return}
+  var s=demoSteps[demoStep];
+  if(!s){stopDemo();return}
+  var wasOn=box.classList.contains("on");
+  document.body.classList.add("coach-open");
+  if(scrim){scrim.hidden=false;scrim.classList.add("on")}
+  $("#coach-title").textContent=s.title;
+  $("#coach-text").textContent=s.text;
+  $("#coach-n").textContent=(demoStep+1)+" / "+demoSteps.length;
+  $("#coach-go").textContent=demoStep===demoSteps.length-1?"Готово":"Дальше";
+
+  var prev=document.querySelector(".screen.on");
+  var screenChanged=!prev||prev.id!==s.screen;
+  show(s.screen);
+  // Перерисовка контента только при смене экрана — иначе «перезагрузка» на каждом Далее
+  if(screenChanged){
+    if(s.screen==="screen-post") paintPost();
+    if(s.screen==="screen-push") paintPush();
+  }
+
+  clearHL();
+  var el=s.hl?document.querySelector(s.hl):null;
+  if(el) el.classList.add("hl-pulse");
+
+  box.classList.add("on");
+  box.classList.toggle("fresh", !wasOn);
+  centerCoach();
+  // Плашка по центру; цель лишь мягко доводим в кадр (без scrollTo(0,0))
+  softRevealTarget(el);
+}
+function startDemo(){
+  preferCase(["МОНОПОЛ","RU000A10C5Z7","ОФЗ"]);
+  demoActive=true;demoStep=0;
+  var picker=$("#case-picker");
+  if(picker) picker.querySelectorAll("button").forEach(function(b,idx){b.classList.toggle("on",idx===cur)});
+  paintPush();paintPost();
+  show("screen-push");
+  paintCoach();
+}
+function stopDemo(){
+  demoActive=false;demoStep=0;
+  hideCoachUi();
+}
+function nextDemo(){
+  if(demoStep>=demoSteps.length-1){stopDemo();toast("Гид выключен");return}
+  demoStep++;
+  paintCoach();
 }
 function boot(list){
   posts=(list||[]).filter(function(c){return c.event_type&&c.event_type!=="none"});
-  // если affects не пришёл из JSON — посчитаем на клиенте
   posts.forEach(function(c){
     if(typeof c.affects!=="boolean"){
       c.affects=!!(c.verified&&(c.level==="red"||c.level==="yellow"));
     }
   });
-  cur=0;renderPicker();paintPush();paintPost();
-  $("#push-card").onclick=function(){paintPost();show("screen-post")};
+  cur=0;
+  preferCase(["МОНОПОЛ","RU000A10C5Z7","ОФЗ"]);
+  var picker=$("#case-picker");
+  if(picker){
+    picker.textContent="";
+    var cases=pickList();
+    if(cases.length>1){
+      picker.classList.add("show");
+      cases.forEach(function(c,idx){
+        var b=document.createElement("button");
+        b.type="button";
+        b.textContent=c.ticker||c.instrument_name||("кейс "+(idx+1));
+        if(idx===cur)b.classList.add("on");
+        b.onclick=function(){
+          cur=idx;
+          picker.querySelectorAll("button").forEach(function(x){x.classList.remove("on")});
+          b.classList.add("on");
+          paintPush();paintPost();show("screen-push");
+          if(demoActive) paintCoach();
+        };
+        picker.appendChild(b);
+      });
+    } else picker.classList.remove("show");
+  }
+  paintPush();paintPost();
+  $("#push-card").onclick=function(){
+    if(demoActive&&demoSteps[demoStep]&&demoSteps[demoStep].auto==="push"){
+      demoStep++;
+      paintCoach();
+      return;
+    }
+    paintPost();show("screen-post");
+  };
   $("#back-push").onclick=function(){show("screen-push")};
-  var liked=false;
-  $("#like").onclick=function(){liked=!liked;this.textContent=liked?"♥ Нравится":"♡ Нравится"};
+  $("#demo-start").onclick=startDemo;
+  $("#coach-go").onclick=nextDemo;
+  $("#coach-skip").onclick=stopDemo;
+  var q=new URLSearchParams(location.search);
+  if(q.get("demo")==="1"||q.get("demo")==="true") document.body.classList.add("show-extra");
+  var openKey=(q.get("open")||"").trim();
+  var opened=false;
+  if(openKey){
+    var list=pickList();
+    var key=openKey.toUpperCase();
+    for(var i=0;i<list.length;i++){
+      var blob=((list[i].ticker||"")+" "+(list[i].instrument_name||"")+" "+(list[i].issuer_name||"")).toUpperCase();
+      if(blob.indexOf(key)>=0){
+        cur=i;
+        opened=true;
+        break;
+      }
+    }
+    if(opened){
+      if(picker) picker.querySelectorAll("button").forEach(function(b,idx){b.classList.toggle("on",idx===cur)});
+      paintPost();
+      show("screen-post");
+      var note=$("#opened-from");
+      if(note) note.hidden=false;
+      var bar=document.querySelector("#demo-bar .left");
+      if(bar) bar.textContent="Открыто из уведомления Радара. Дальше — разбор по бумаге.";
+    }
+  }
+  if(!opened && (q.get("demo")==="1"||q.get("demo")==="true")) startDemo();
 }
 fetch("cards.json").then(function(r){return r.ok?r.json():[]}).then(boot).catch(function(){boot([])});
 })();

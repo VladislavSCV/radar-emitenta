@@ -9,23 +9,55 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "public_demo"
 QR_PATH = ROOT / "docs" / "qr_demo.png"
+QR_LEARN_PATH = ROOT / "docs" / "qr_learn.png"
 
 
 def main(url: str) -> int:
     ui = ROOT / "ui"
-    if not (ui / "index.html").exists() or not (ui / "cards.json").exists():
-        print("Need ui/index.html and ui/cards.json", file=sys.stderr)
-        return 1
-    if OUT.exists():
-        shutil.rmtree(OUT)
-    OUT.mkdir(parents=True)
-    shutil.copy2(ui / "index.html", OUT / "index.html")
-    shutil.copy2(ui / "cards.json", OUT / "cards.json")
+    needed = ("index.html", "cards.json", "learn.html")
+    optional = ("build_meta.json",)
+    for name in needed:
+        if not (ui / name).exists():
+            print(f"Need ui/{name}", file=sys.stderr)
+            return 1
+    OUT.mkdir(parents=True, exist_ok=True)
+    # не трогаем OUT/.git — иначе следующий push уйдёт в родительский репозиторий
+    for name in needed:
+        shutil.copy2(ui / name, OUT / name)
+    for name in optional:
+        src = ui / name
+        if src.exists():
+            shutil.copy2(src, OUT / name)
+    # защита: в public_demo не должно быть .env / токенов
+    for bad in (".env", ".env.local"):
+        p = OUT / bad
+        if p.exists():
+            p.unlink()
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
+    base = url.rstrip("/")
+    learn_url = f"{base}/learn.html"
+    build_meta = {}
+    bm = ui / "build_meta.json"
+    if bm.exists():
+        try:
+            build_meta = json.loads(bm.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            build_meta = {}
     meta = {
-        "url": url,
+        "url": base + "/",
+        "learn": learn_url,
+        "demo_guided": base + "/index.html?demo=1",
         "title": "Радар эмитента — демо для жюри",
-        "note": "Статический UI по живому прогону конвейера. Не инвестрекомендация.",
+        "note": "Статика без токена. Позиции и избранное — снимок MCP (REST только если MCP не ответил). События — снимок REST GetBondEvents. Пуш и тред — макет. Не ИИР.",
+        "mcp_in_demo_path": bool(build_meta.get("mcp_in_demo_path")),
+        "position_source": build_meta.get("position_source"),
+        "build": {
+            "built_at_utc": build_meta.get("built_at_utc"),
+            "events_api": build_meta.get("events_api"),
+            "events_host": build_meta.get("events_host"),
+            "favorites_bonds": build_meta.get("favorites_bonds"),
+            "cards": build_meta.get("cards"),
+        },
     }
     (OUT / "demo.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -34,13 +66,28 @@ def main(url: str) -> int:
     except ImportError:
         print("pip install qrcode[pil]", file=sys.stderr)
         return 1
-    img = qrcode.make(url)
     QR_PATH.parent.mkdir(parents=True, exist_ok=True)
-    img.save(QR_PATH)
-    print(json.dumps({"public_dir": str(OUT), "qr": str(QR_PATH), "url": url}, ensure_ascii=False))
+    qrcode.make(learn_url).save(QR_LEARN_PATH)
+    qrcode.make(base + "/").save(QR_PATH)
+    print(
+        json.dumps(
+            {
+                "public_dir": str(OUT),
+                "qr_learn": str(QR_LEARN_PATH),
+                "qr_demo": str(QR_PATH),
+                "learn": learn_url,
+                "url": base + "/",
+            },
+            ensure_ascii=False,
+        )
+    )
     return 0
 
 
 if __name__ == "__main__":
-    target = sys.argv[1] if len(sys.argv) > 1 else "https://radar-emitenta.surge.sh"
+    target = (
+        sys.argv[1]
+        if len(sys.argv) > 1
+        else "https://vladislavscv.github.io/radar-emitenta-demo"
+    )
     raise SystemExit(main(target))

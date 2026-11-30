@@ -54,6 +54,7 @@ class Extraction:
 
 class LLMClient(Protocol):
     def extract(self, text: str) -> Extraction: ...
+    def complete(self, system: str, user: str) -> str: ...
 
 
 _RULES = [
@@ -136,6 +137,9 @@ def _parse_extraction(obj: dict) -> Extraction:
 class KeywordClient:
     """Детерминированный клиент: правила по ключевым словам. Для тестов и запасной путь."""
 
+    def complete(self, system: str, user: str) -> str:
+        return ""
+
     def extract(self, text: str) -> Extraction:
         sents = _sentences(text)
         for etype, pat in _RULES:
@@ -179,23 +183,25 @@ class RealLLMClient:
                     model = model + "/latest"
         self._model = model or "gpt-4o-mini"
 
-    def extract(self, text: str) -> Extraction:
+    def _chat(self, system: str, user: str, *, json_mode: bool = False,
+              max_tokens: int = 800) -> str:
         if not self._key:
-            return Extraction(error="ключ не задан")
+            return ""
         if self._provider == "yandex" and not self._folder and not self._model.startswith("gpt://"):
-            return Extraction(error="нет YANDEX_FOLDER_ID")
+            return ""
         body_obj: dict = {
             "model": self._model,
             "temperature": 0,
             "messages": [
-                {"role": "system", "content": EXTRACT_PROMPT},
-                {"role": "user", "content": text[:12000]},
+                {"role": "system", "content": system},
+                {"role": "user", "content": user[:12000]},
             ],
         }
         if self._provider != "yandex":
-            body_obj["response_format"] = {"type": "json_object"}
+            if json_mode:
+                body_obj["response_format"] = {"type": "json_object"}
         else:
-            body_obj["max_tokens"] = 800
+            body_obj["max_tokens"] = max_tokens
         payload = json.dumps(body_obj).encode("utf-8")
         headers = {
             "Content-Type": "application/json",
@@ -215,16 +221,22 @@ class RealLLMClient:
         try:
             with urllib.request.urlopen(req, timeout=60) as resp:
                 body = json.loads(resp.read().decode("utf-8"))
-        except urllib.error.HTTPError as e:
-            detail = e.read().decode("utf-8", errors="replace")[:300]
-            return Extraction(error=f"модель HTTP {e.code}: {detail}")
+            return str(body["choices"][0]["message"]["content"] or "")
         except Exception:
+            return ""
+
+    def complete(self, system: str, user: str) -> str:
+        return self._chat(system, user, json_mode=False, max_tokens=400).strip()
+
+    def extract(self, text: str) -> Extraction:
+        content = self._chat(EXTRACT_PROMPT, text, json_mode=True, max_tokens=800)
+        if not content:
+            if not self._key:
+                return Extraction(error="ключ не задан")
+            if self._provider == "yandex" and not self._folder and not self._model.startswith("gpt://"):
+                return Extraction(error="нет YANDEX_FOLDER_ID")
             return Extraction(error="вызов модели не удался")
-        try:
-            content = body["choices"][0]["message"]["content"]
-        except (KeyError, IndexError, TypeError):
-            return Extraction(error="ответ модели не JSON")
-        obj = _parse_json_blob(content if isinstance(content, str) else json.dumps(content))
+        obj = _parse_json_blob(content)
         ext = _parse_extraction(obj)
         if not ext.event_type:
             return Extraction(error="модель не вернула тип события")
@@ -233,13 +245,43 @@ class RealLLMClient:
         return ext
 
 
+class FallbackClient:
+    """Сначала модель; если тип не извлечён — правила по ключевым словам (для сырых API-текстов)."""
+
+    def __init__(self, primary: LLMClient, fallback: LLMClient | None = None):
+        self._primary = primary
+        self._fallback = fallback or KeywordClient()
+
+    def complete(self, system: str, user: str) -> str:
+        text = self._primary.complete(system, user)
+        if text:
+            return text
+        return self._fallback.complete(system, user)
+
+    def extract(self, text: str) -> Extraction:
+        ext = self._primary.extract(text)
+        if ext.event_type and ext.event_type != "none":
+            return ext
+        if ext.event_type == "none":
+            return ext
+        fb = self._fallback.extract(text)
+        if fb.event_type and fb.event_type != "none":
+            if fb.unknown is None:
+                fb.unknown = []
+            fb.unknown = list(fb.unknown) + [
+                f"модель не справилась ({ext.error or 'нет типа'}), сработали правила"
+            ]
+            return fb
+        return ext
+
+
 def choose_client(env: dict | None = None, prefer: str = "auto") -> LLMClient:
-    """auto: ключ есть → RealLLMClient, иначе KeywordClient."""
+    """auto: ключ есть → RealLLMClient + keyword fallback, иначе KeywordClient."""
     src = env if env is not None else dict(os.environ)
     if prefer == "keyword":
         return KeywordClient()
     if prefer == "llm":
-        return RealLLMClient(env=src)
+        return FallbackClient(RealLLMClient(env=src))
     if src.get("YANDEX_API_KEY") or src.get("LLM_API_KEY"):
-        return RealLLMClient(env=src)
+        return FallbackClient(RealLLMClient(env=src))
     return KeywordClient()

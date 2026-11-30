@@ -1,0 +1,8 @@
+.venv
+node_modules
+.git
+public_demo
+data/radar.db
+deploy/db.env
+**/__pycache__
+.pytest_cache

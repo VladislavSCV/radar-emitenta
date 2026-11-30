@@ -25,7 +25,12 @@ def _dump(obj) -> int:
 
 
 def _env() -> dict:
-    return load_env(ROOT / ".env")
+    from os import environ
+    merged = load_env(ROOT / ".env")
+    for key, value in environ.items():
+        if key.isupper() and value:
+            merged[key] = value
+    return merged
 
 
 def cmd_run(args: argparse.Namespace) -> int:
@@ -86,13 +91,27 @@ def cmd_eval(args: argparse.Namespace) -> int:
     return rc
 
 
+def _json_response(handler: SimpleHTTPRequestHandler, payload: dict, status: int = 200) -> None:
+    raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    handler.send_response(status)
+    handler.send_header("Content-Type", "application/json; charset=utf-8")
+    handler.send_header("Content-Length", str(len(raw)))
+    handler.end_headers()
+    handler.wfile.write(raw)
+
+
 def cmd_serve(args: argparse.Namespace) -> int:
+    from urllib.parse import parse_qs, urlparse
+
+    from .store import open_store
+
     ui = ROOT / "ui"
     cards_file = ui / "cards.json"
     if not cards_file.is_file():
         env = _env()
         cards, _, _ = run(client=choose_client(env, prefer=args.client), env=env)
         _write_cards(cards, cards_file)
+    store = open_store()
 
     class Handler(SimpleHTTPRequestHandler):
         def __init__(self, *a, **k):
@@ -101,14 +120,178 @@ def cmd_serve(args: argparse.Namespace) -> int:
         def log_message(self, fmt, *log_args):
             sys.stderr.write("%s - %s\n" % (self.address_string(), fmt % log_args))
 
+        def do_GET(self):  # noqa: N802
+            path = urlparse(self.path).path
+            if path == "/api/journal":
+                run_row = store.last_run() or {}
+                _json_response(self, {
+                    "run": run_row,
+                    "signals": store.recent_signals(),
+                    "counts": store.counts(),
+                })
+                return
+            if path == "/api/comments":
+                key = (parse_qs(urlparse(self.path).query).get("thread") or [""])[0]
+                _json_response(self, {"thread_key": key, "comments": store.comments(key)})
+                return
+            super().do_GET()
+
+        def do_POST(self):  # noqa: N802
+            path = urlparse(self.path).path
+            if path != "/api/comments":
+                self.send_error(404)
+                return
+            length = int(self.headers.get("Content-Length") or 0)
+            if length <= 0 or length > 8000:
+                _json_response(self, {"error": "пустое или слишком длинное тело"}, 400)
+                return
+            try:
+                body = json.loads(self.rfile.read(length).decode("utf-8"))
+            except json.JSONDecodeError:
+                _json_response(self, {"error": "не json"}, 400)
+                return
+            thread = str(body.get("thread_key") or "").strip()[:120]
+            author = str(body.get("author") or "Вы").strip()[:40] or "Вы"
+            text = str(body.get("body") or "").strip()[:500]
+            if not thread or not text:
+                _json_response(self, {"error": "нужны thread_key и текст"}, 400)
+                return
+            row = store.add_comment(thread, author, text)
+            _json_response(self, {"ok": True, "comment": row})
+
     host, port = args.host, args.port
     httpd = ThreadingHTTPServer((host, port), Handler)
-    print(f"http://{host}:{port}/  (карточки из {cards_file.name})")
+    where = "postgres" if store.kind == "postgres" else store.path.name
+    print(f"http://{host}:{port}/  (карточки из {cards_file.name}, база {where})")
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
         print("\nstop")
     return 0
+
+
+def cmd_shares(args: argparse.Namespace) -> int:
+    """Один прогон акций из избранного. Карточки тише ±3% не пишутся."""
+    from .portfolio import load_cached_portfolio
+    from .shares import merge_share_cards, scan_shares
+    from .store import Store, open_store
+    from .tinvest import market_client
+
+    env = _env()
+    port = load_cached_portfolio() or {}
+    try:
+        store = open_store()
+        store.counts()
+    except Exception:
+        store = Store()
+    try:
+        report = scan_shares(market_client(env), port, store, env)
+    except Exception as exc:
+        text = str(exc)
+        if "api.telegram.org/bot" in text or "T_INVEST" in text:
+            text = "запрос к API не прошёл"
+        print(json.dumps({"ok": False, "error": text[:180]}, ensure_ascii=False))
+        return 2
+    ui = ROOT / "ui"
+    merge_share_cards(report["alerts"], ui / "cards.json", ui / "build_meta.json", report)
+    sent = []
+    for row in report["telegram"]:
+        clean = {}
+        for key, value in row.items():
+            text = str(value)
+            if "api.telegram.org/bot" in text:
+                text = "ошибка Telegram"
+            clean[key] = text if key == "error" else value
+        sent.append(clean)
+    print(json.dumps({
+        "ok": True,
+        "checked": report["checked"],
+        "crossed": report["crossed"],
+        "alerts": report["notes"],
+        "telegram": sent,
+        "errors": len(report["errors"]),
+    }, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _redact(text: str) -> str:
+    if "/bot" not in text:
+        return text[:180]
+    head, _, tail = text.partition("/bot")
+    rest = tail.split("/", 1)[-1] if "/" in tail else ""
+    return (head + "/bot[redacted]/" + rest)[:180]
+
+
+def cmd_bot(args: argparse.Namespace) -> int:
+    from .telegram_poll import poll_forever
+    poll_forever(_env(), ROOT / "ui" / "cards.json")
+    return 0
+
+
+def cmd_push(args: argparse.Namespace) -> int:
+    """Пуш в Telegram: цитата из центра раскрытия и ссылка на эту карточку."""
+    if getattr(args, "demo", False):
+        from .telegram_demo import send_demo
+        result = send_demo(_env(), ROOT / "ui" / "cards.json")
+        if result.get("error"):
+            result["error"] = _redact(str(result["error"]))
+        print(json.dumps({
+            "ok": bool(result.get("ok")),
+            "ticker": result.get("ticker"),
+            "demo": result.get("demo"),
+            "open_url": result.get("open_url"),
+            "error": result.get("error"),
+            "skipped": result.get("skipped"),
+        }, ensure_ascii=False, indent=2))
+        return 0 if result.get("ok") else 2
+    from .disclosure_alert import load_disclosure_alert, publish_alert_card
+    from .notify import card_open_url, push_text, send_telegram
+
+    env = _env()
+    cards_path = Path(args.out) if args.out else ROOT / "ui" / "cards.json"
+    card = load_disclosure_alert()
+    if card is None:
+        print(json.dumps({
+            "ok": False,
+            "error": "нет сообщения центра раскрытия с проверенной цитатой",
+            "file": "data/e_disclosure_texts.txt",
+            "telegram": "не отправлено",
+            "page": "Монополия 001P-06 остаётся единственной карточкой с событием",
+        }, ensure_ascii=False, indent=2))
+        return 2
+    publish_alert_card(card, cards_path)
+    site = (env.get("PUBLIC_BASE_URL") or "https://t-invest-radar.duckdns.org").rstrip("/")
+    name = card.instrument_name or card.issuer_name or "эмитент"
+    url = card_open_url(site, card.ticker or name)
+    text = push_text(name, card.headline or "событие", card.quote or "")
+    result = send_telegram(env, text, button_url=url)
+    print(json.dumps({
+        "ok": bool(result.get("ok")),
+        "paper": name,
+        "quote": card.quote,
+        "source_url": card.source_url,
+        "open_url": url,
+        **result,
+    }, ensure_ascii=False, indent=2))
+    return 0 if result.get("ok") else 2
+
+
+def cmd_watch(args: argparse.Namespace) -> int:
+    import time
+
+    from .agent import watch_once
+
+    interval = int(args.interval or 0)
+    while True:
+        try:
+            result = watch_once(env=_env())
+        except ApiError as e:
+            print(json.dumps({"error": str(e), "status": e.status}, ensure_ascii=False), file=sys.stderr)
+            return 2
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        if interval <= 0:
+            return 0
+        time.sleep(interval)
 
 
 def cmd_sandbox(args: argparse.Namespace) -> int:
@@ -247,7 +430,7 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="radar")
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    for name in ("run", "eval", "serve", "demo"):
+    for name in ("run", "eval", "serve", "demo", "watch", "push"):
         sp = sub.add_parser(name)
         sp.add_argument("--input")
         sp.add_argument("--out")
@@ -257,6 +440,14 @@ def main(argv: list[str] | None = None) -> int:
         if name == "serve":
             sp.add_argument("--host", default="127.0.0.1")
             sp.add_argument("--port", type=int, default=8765)
+        if name == "watch":
+            sp.add_argument("--interval", type=int, default=0,
+                            help="секунды между прогонами; 0 — один раз")
+        if name == "push":
+            sp.add_argument("--ticker", default="",
+                            help="бумага; без флага уходит каждая красная карточка")
+            sp.add_argument("--demo", action="store_true",
+                            help="отправить демо-сигнал в Telegram")
 
     sb = sub.add_parser("sandbox", help="песочница T-Invest REST")
     sbs = sb.add_subparsers(dest="sandbox_cmd", required=True)
@@ -284,6 +475,8 @@ def main(argv: list[str] | None = None) -> int:
     p_call.add_argument("--args", default="{}")
 
     sub.add_parser("mcp", help="наш MCP stdio: check_issuer")
+    sub.add_parser("shares", help="дневное движение акций из избранного")
+    sub.add_parser("bot", help="слушать /demo и /signal в Telegram")
 
     srcp = sub.add_parser("sources", help="ЦКИ / НРД / события T-Invest")
     srcs = srcp.add_subparsers(dest="sources_cmd", required=True)
@@ -303,6 +496,14 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_demo(args)
     if args.cmd == "serve":
         return cmd_serve(args)
+    if args.cmd == "watch":
+        return cmd_watch(args)
+    if args.cmd == "push":
+        return cmd_push(args)
+    if args.cmd == "bot":
+        return cmd_bot(args)
+    if args.cmd == "shares":
+        return cmd_shares(args)
     if args.cmd == "sandbox":
         return cmd_sandbox(args)
     if args.cmd == "tbank-mcp":

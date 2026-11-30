@@ -1,0 +1,52 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: radar
+      POSTGRES_DB: radar
+      POSTGRES_PASSWORD: ${RADAR_DB_PASSWORD}
+    volumes:
+      - radar_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U radar -d radar"]
+      interval: 2s
+      retries: 30
+    restart: unless-stopped
+
+  app:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    env_file:
+      - ../.env
+    environment:
+      DATABASE_URL: postgresql://radar:${RADAR_DB_PASSWORD}@db:5432/radar
+      PUBLIC_BASE_URL: https://t-invest-radar.duckdns.org
+    volumes:
+      - ../ui:/app/ui
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8780:8780"
+    restart: unless-stopped
+
+  watch:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    command: ["python", "run.py", "watch", "--interval", "60"]
+    env_file:
+      - ../.env
+    environment:
+      DATABASE_URL: postgresql://radar:${RADAR_DB_PASSWORD}@db:5432/radar
+      PUBLIC_BASE_URL: https://t-invest-radar.duckdns.org
+    volumes:
+      - ../ui:/app/ui
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  radar_pg:

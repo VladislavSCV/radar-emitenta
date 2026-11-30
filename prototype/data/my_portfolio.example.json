@@ -1,0 +1,21 @@
+{
+  "mode": "manual",
+  "synced": false,
+  "portfolio_total_rub": 500000,
+  "bonds_n": 2,
+  "bonds": [
+    {
+      "ticker": "MGKL",
+      "name": "МГКЛ 001Р-03",
+      "figi": "",
+      "uid": "",
+      "isin": "RU000A106MV2",
+      "qty": 30,
+      "face": 1000,
+      "current_price_pct": 95.5,
+      "nkd": 12.3,
+      "value_rub": 28665,
+      "coupon_rub": 42
+    }
+  ]
+}

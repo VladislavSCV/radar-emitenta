@@ -2,7 +2,8 @@
 from __future__ import annotations
 
 from ..corpus import Message
-from ..tinvest import BondEvent, SandboxClient
+from ..dates import pick_event_datetime
+from ..tinvest import BondEvent, market_client
 
 
 def _event_text(hit_name: str, ev: BondEvent) -> str:
@@ -19,16 +20,25 @@ def _event_text(hit_name: str, ev: BondEvent) -> str:
         lines.append(f"Дата дефолта: {ev.default_date}")
     if ev.note:
         lines.append(f"Примечание: {ev.note}")
-    # фразы, которые ловит KeywordClient / понятны модели
+    note_l = (ev.note or "").lower()
     code = (ev.execution or "").upper()
-    if code == "TD":
-        lines.append("Задержка выплаты купонного дохода (код TD в API Т-Инвестиций).")
+    # если в note уже просрочка/отказ — не затираем это фразой «исполнил»
+    distress = any(w in note_l for w in (
+        "просроч", "не исполн", "отказал", "дефолт", "задерж",
+    ))
+    if code == "TD" or (distress and "просроч" in note_l):
+        lines.append("Задержка выплаты купонного дохода / просрочка обязательств.")
     elif code == "D":
-        lines.append("Эмитент не исполнил обязательство по выплате (код D в API Т-Инвестиций).")
-    elif code == "E":
-        lines.append("Эмитент исполнил обязательство по выплате купонного дохода в полном объёме.")
+        lines.append("Эмитент не исполнил обязательство по выплате.")
     elif "CALL" in (ev.event_type or "").upper():
-        lines.append("Сообщение об оферте по облигации (CALL в API Т-Инвестиций).")
+        lines.append("По облигации объявлена оферта.")
+        if distress:
+            lines.append(
+                "Основание оферты связано с просрочкой или неисполнением обязательств эмитента "
+                "по другим облигациям."
+            )
+    elif code == "E" and not distress:
+        lines.append("Эмитент исполнил обязательство по выплате купонного дохода в полном объёме.")
     return "\n".join(lines)
 
 
@@ -37,9 +47,11 @@ def events_to_messages(hit_name: str, events: list[BondEvent],
     out: list[Message] = []
     for i, ev in enumerate(events):
         text = _event_text(hit_name, ev)
+        # полное время из API (не [:10]); приоритет: реальное исполнение → дефолт → график
+        published = pick_event_datetime(ev.real_pay_date, ev.default_date, ev.pay_date)
         out.append(Message(
             issuer=hit_name,
-            published_at=(ev.pay_date or ev.default_date or "")[:10],
+            published_at=published,
             source_url=f"{source_prefix}/{ev.instrument_id}/{i}",
             text=text,
             index=len(out),
@@ -48,7 +60,7 @@ def events_to_messages(hit_name: str, events: list[BondEvent],
 
 
 def pull_bond_event_messages(env: dict, query: str, limit: int = 15) -> list[Message]:
-    client = SandboxClient(env)
+    client = market_client(env)
     hits = client.find_instruments(query)
     if not hits:
         return []

@@ -11,3 +11,8 @@ public_demo/
 certs/*.cer
 certs/*.crt
 certs/*.pem
+data/my_portfolio.json
+data/radar.db
+deploy/db.env
+ui/build_meta.json
+docs/_hackathon_audio.wav
