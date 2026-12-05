@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Мини-пилот · Радар эмитента</title>
+<meta name="theme-color" content="#0d0f13">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#0d0f13;--card:#16181e;--ink:#eef0f5;--mute:#98a0ad;--line:#262a32;--acc:#ffdd2d;--blue:#5aa9ff;--ok:#34d17d;--red:#ff5567;--soft:#1c1f27}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#1a1d25 0%,var(--bg) 55%) fixed,var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;padding:0 0 calc(28px + env(safe-area-inset-bottom))}
+a{color:var(--blue);text-decoration:none}
+.wrap{max-width:560px;margin:0 auto;padding:18px 15px}
+.top{display:flex;align-items:center;gap:9px;margin:4px 0 14px}
+.mark{width:30px;height:30px;border-radius:9px;background:var(--acc);color:#111;display:grid;place-items:center;font-weight:800}
+.top b{font-weight:800;letter-spacing:-.02em}
+.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,221,45,.12);color:var(--acc);border:1px solid rgba(255,221,45,.3);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700}
+h1{font-size:23px;line-height:1.2;letter-spacing:-.03em;margin:10px 0 6px}
+.lead{color:var(--mute);font-size:14px;margin:0 0 16px}
+.card{background:linear-gradient(180deg,#181b22,#16181e);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.card h2{font-size:15px;margin:0 0 8px;letter-spacing:-.01em}
+.card p{margin:0 0 10px;color:var(--mute);font-size:13.5px}
+.task{display:flex;gap:11px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;background:#141720;margin:8px 0}
+.task .num{width:26px;height:26px;border-radius:50%;background:var(--acc);color:#111;font-weight:800;display:grid;place-items:center;flex:none;font-size:13px}
+.task .tx{font-size:13.5px}
+.task .tx b{display:block;color:var(--ink);margin-bottom:2px}
+.open{display:inline-flex;width:100%;justify-content:center;align-items:center;min-height:46px;border-radius:12px;background:var(--acc);color:#111;font-weight:800;margin:4px 0 2px;border:0;font-size:15px}
+.q{margin:14px 0 4px}
+.q .lab{font-weight:700;font-size:13.5px;margin-bottom:8px;display:block}
+.q .hint{color:var(--mute);font-size:12px;font-weight:500;margin:2px 0 8px}
+.scale{display:flex;gap:5px;flex-wrap:wrap}
+.scale button{flex:1 1 auto;min-width:34px;min-height:40px;border-radius:9px;border:1px solid var(--line);background:#1b1e26;color:var(--ink);font-weight:700;font-size:13px}
+.scale button.on{background:var(--acc);color:#111;border-color:var(--acc)}
+.scale.cols10 button{min-width:30px;padding:0}
+input.txt{width:100%;min-height:44px;border-radius:11px;border:1px solid var(--line);background:#1b1e26;color:var(--ink);padding:0 12px;font:inherit}
+.chk{display:flex;gap:10px;align-items:center;font-size:13.5px;margin:8px 0;color:var(--ink)}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.submit{width:100%;min-height:50px;border:0;border-radius:13px;background:var(--acc);color:#111;font-weight:800;font-size:16px;margin-top:8px}
+.note{color:var(--mute);font-size:12px;margin:10px 0 0;line-height:1.45}
+.thanks{display:none;text-align:center;padding:22px 8px}
+.thanks.on{display:block}
+.thanks .big{font-size:40px}
+.thanks b{display:block;font-size:19px;margin:8px 0 6px}
+.code{font:12px/1.4 ui-monospace,Consolas,monospace;background:#0a0c10;border:1px solid var(--line);border-radius:10px;padding:10px;color:#c9ccd3;white-space:pre-wrap;word-break:break-word;margin-top:10px;text-align:left}
+.mini{display:flex;gap:8px;margin-top:10px}
+.mini button{flex:1;min-height:42px;border-radius:11px;border:1px solid var(--line);background:#1b1e26;color:var(--ink);font-weight:700}
+.err{color:var(--red);font-size:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="mark">Т</div><b>Т‑Инвестиции · Радар эмитента</b></div>
+  <span class="pill">Мини-пилот · 3 минуты · анонимно</span>
+  <h1>Помогите проверить опыт за 3 минуты</h1>
+  <p class="lead">Спасибо, что помогаете хакатон‑проекту. Вы откроете пример приложения, сделаете две маленькие задачи и оцените доверие по шкале 1–10. Ответы анонимны и нужны только для оценки на защите.</p>
+
+  <div class="card" id="form-card">
+    <h2>Шаг 1 · Откройте приложение</h2>
+    <p>Это демо на телефоне: лента сигналов по облигациям, личный слой «Для тебя», бейдж «Проверено кодом».</p>
+    <a class="open" href="./?utm_source=pilot" target="_blank" rel="noopener">Открыть «Радар эмитента» →</a>
+
+    <h2 style="margin-top:18px">Шаг 2 · Две задачи</h2>
+    <div class="task"><div class="num">1</div><div class="tx"><b>Найдите, что именно произошло по бумаге «Монополия»</b>и что предлагается проверить дальше.</div></div>
+    <div class="task"><div class="num">2</div><div class="tx"><b>Найдите, сколько этой бумаги в демо‑портфеле</b>и чему равен ближайший купон.</div></div>
+    <label class="chk"><input type="checkbox" id="t1"> Сделал(а) задачу 1</label>
+    <label class="chk"><input type="checkbox" id="t2"> Сделал(а) задачу 2</label>
+
+    <h2 style="margin-top:18px">Шаг 3 · Оцените (1–10)</h2>
+    <p>Сравните два способа получить ответ о событии по облигации.</p>
+
+    <div class="q">
+      <span class="lab">Насколько вы доверяете ответу с бейджем «✔ ПРОВЕРЕНО КОДОМ»?</span>
+      <div class="scale cols10" data-q="trust_verified"></div>
+    </div>
+    <div class="q">
+      <span class="lab">Насколько вы доверяете обычному боту, который просто пересказывает новость?</span>
+      <div class="scale cols10" data-q="trust_bot"></div>
+    </div>
+    <div class="q">
+      <span class="lab">Понятно ли, что делать дальше?</span>
+      <div class="scale cols10" data-q="next_step"></div>
+    </div>
+    <div class="q">
+      <span class="lab">Порекомендуете такой сервис знакомому инвестору?</span>
+      <div class="scale cols10" data-q="recommend"></div>
+    </div>
+    <div class="q">
+      <span class="lab">Сколько секунд заняло понять, что произошло, в этом приложении?</span>
+      <input class="txt" id="seconds" type="number" min="1" max="600" inputmode="numeric" placeholder="например, 20">
+    </div>
+    <div class="q">
+      <span class="lab">А сколько обычно заняло бы с обычным ботом / новостями?</span>
+      <input class="txt" id="seconds_base" type="number" min="1" max="600" inputmode="numeric" placeholder="например, 90">
+    </div>
+    <div class="q">
+      <span class="lab">Как вас подписать? (необязательно)</span>
+      <input class="txt" id="who" maxlength="24" placeholder="имя или «аноним»">
+    </div>
+
+    <button class="submit" id="send">Отправить ответ</button>
+    <p class="note">Данные уходят только в демо‑базу проекта для агрегированной метрики на защите. Без реальных персональных данных.</p>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div class="card thanks" id="thanks">
+    <div class="big">✅</div>
+    <b>Спасибо! Ответ сохранён</b>
+    <p>Ваша оценка попадёт в общую метрику пилота: доверие к «Проверено кодом» против обычного бота.</p>
+    <div class="mini">
+      <button id="copy">Скопировать мой ответ</button>
+      <button id="again">Ещё раз</button>
+    </div>
+    <div class="code" id="codebox"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var ans={trust_verified:0,trust_bot:0,next_step:0,recommend:0};
+function $(s){return document.querySelector(s)}
+document.querySelectorAll(".scale").forEach(function(sc){
+  var q=sc.getAttribute("data-q");
+  for(var i=1;i<=10;i++){
+    (function(n){
+      var b=document.createElement("button");b.type="button";b.textContent=n;
+      b.onclick=function(){ans[q]=n;sc.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",+x.textContent===n)});try{navigator.vibrate&&navigator.vibrate(6)}catch(e){}};
+      sc.appendChild(b);
+    })(i);
+  }
+});
+function collect(){
+  return {
+    name:($("#who").value||"аноним").trim().slice(0,24)||"аноним",
+    t1:$("#t1").checked, t2:$("#t2").checked,
+    trust_verified:ans.trust_verified, trust_bot:ans.trust_bot,
+    next_step:ans.next_step, recommend:ans.recommend,
+    seconds:parseInt($("#seconds").value||"0",10)||null,
+    seconds_base:parseInt($("#seconds_base").value||"0",10)||null,
+    ts:new Date().toISOString()
+  };
+}
+function validate(a){
+  if(!a.trust_verified||!a.trust_bot||!a.next_step||!a.recommend) return "Поставьте оценку по всем четырём шкалам (1–10).";
+  if(!a.t1||!a.t2) return "Отметьте, что выполнили обе задачи в приложении.";
+  return "";
+}
+$("#send").onclick=function(){
+  var a=collect();var e=validate(a);
+  if(e){$("#err").textContent=e;return;}
+  $("#err").textContent="";
+  var body=JSON.stringify(a);
+  try{
+    var q=JSON.parse(localStorage.getItem("radar_pilot_answers")||"[]")||[];q.push(a);localStorage.setItem("radar_pilot_answers",JSON.stringify(q));
+  }catch(x){}
+  function done(){showThanks(a);}
+  fetch("/api/comments",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({thread_key:"pilot",author:a.name,body:body})})
+    .then(function(r){if(!r.ok)throw new Error("http");return r.json()}).then(done).catch(function(){done();});
+};
+function showThanks(a){
+  $("#form-card").style.display="none";
+  $("#thanks").classList.add("on");
+  $("#codebox").textContent=JSON.stringify(a,null,2);
+  try{window.scrollTo({top:0,behavior:"smooth"})}catch(e){}
+}
+$("#copy").onclick=function(){
+  var t=$("#codebox").textContent;
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){$("#copy").textContent="Скопировано"}).catch(function(){});}
+};
+$("#again").onclick=function(){location.reload()};
+})();
+</script>
+</body>
+</html>

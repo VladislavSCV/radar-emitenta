@@ -1,24 +1,31 @@
-# Откуда берём события (честно)
+# Откуда берём события (честно, 30.11)
 
-Парсинг `e-disclosure.ru` не используем (403 / условия). Только официальные API.
+Парсинг `e-disclosure.ru` (403) не используем. **НРД — не основной путь.** GetBondEvents уже в watch; рядом — **Cbonds demo**.
 
-| Источник | Что даёт | Статус у нас |
+## Минутный watch
+
+| Источник | В `watch_once` | Алерт |
 |---|---|---|
-| **ЦКИ Мосбиржи** (`iss.moex.com/iss/cci/...`) | корпоративные отчёты/раскрытия | клиент есть; **без подписки reports=0** (проверено) |
-| **НРД GetNews / API NSD** (`nsddata.ru`) | новости и раскрытия | клиент есть; нужен `NSD_API_KEY` или `NSD_JWT` (тест до 14 дней) |
-| **Интерфакс шлюз** | лента e-disclosure | платный договор, без ключа не подключаем |
-| **T-Invest GetBondEvents** | купоны, оферты, коды E/TD/D | **живой сейчас** (песочница) |
+| T-Invest GetBondEvents | да | red/yellow по TD/default |
+| Акции (свечи) | да | `price_move` ±3% |
+| **Cbonds `get_emission_default`** | **да** | red (дефолт/техдефолт/ковенант); TG + dedupe |
+| НРД GetNews | да, если ключ | иначе skipped |
+
+Cbonds demo ≠ ЦРКИ. Подпись на карточке честная.
+
+Демо `test`/`test`: мало пересечений с Избранным, даты часто архивные → на сервере для хакатона:
+
+```
+CBONDS_LOGIN=test
+CBONDS_PASSWORD=test
+RADAR_CBONDS_SHOW_UNMATCHED=1
+RADAR_CBONDS_ALLOW_STALE=1
+```
 
 ## Команды
 
 ```bash
 .venv/bin/python run.py sources status
-.venv/bin/python run.py sources pull --source tinvest --query МГКЛ
-.venv/bin/python run.py run --input data/live_events.txt --client llm --enrich
+.venv/bin/python run.py sources pull --source cbonds --limit 5
+.venv/bin/python run.py watch
 ```
-
-## Как получить полный текст раскрытий
-
-1. ЦКИ: тестовый доступ / подписка, затем `CCI_USER` + `CCI_PASSWORD` в `.env`.
-2. НРД: заявка на nsddata.ru → ключ в `NSD_API_KEY` или JWT в `NSD_JWT`.
-3. До этого на демо: T-Invest события + ручные тексты в `e_disclosure_texts.txt`.

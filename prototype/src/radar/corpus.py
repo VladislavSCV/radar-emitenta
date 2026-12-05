@@ -17,6 +17,8 @@ class Message:
     source_url: str
     text: str
     index: int
+    instrument: str = ""   # выпуск/бумага, если указан явно
+    source_kind: str = ""  # media | disclosure | api | "" (не задан)
 
 
 def _iso_date(raw: str) -> str:
@@ -58,6 +60,8 @@ def parse_corpus(raw: str) -> list[Message]:
                 source_url=_field(chunk, "ССЫЛКА"),
                 text=text,
                 index=len(out),
+                instrument=_field(chunk, "ВЫПУСК"),
+                source_kind=_field(chunk, "ТИП ИСТОЧНИКА").lower(),
             )
         )
     return out

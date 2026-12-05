@@ -12,7 +12,24 @@ certs/*.cer
 certs/*.crt
 certs/*.pem
 data/my_portfolio.json
+data/push_subscriptions.json
 data/radar.db
 deploy/db.env
 ui/build_meta.json
 docs/_hackathon_audio.wav
+
+# тяжёлые сборочные артефакты и скретч (не коммитим)
+.vidbuild/
+.deck/
+
+# демо-медиа (не код)
+radar_demo_mobile.mp4
+
+# чувствительные/сырые данные (не коммитим в публичную историю)
+data/custdev/
+data/pilot/
+data/real_documents.txt
+data/real_ingest_log.jsonl
+data/disclosure_ingest_log.jsonl
+data/watch_profile.json
+data/push_mutes.json

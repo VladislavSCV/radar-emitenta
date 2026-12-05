@@ -1,0 +1,125 @@
+{
+  "mode": "demo",
+  "host": "demo",
+  "synced": false,
+  "position_source": "demo",
+  "api": "hardcoded demo positions for jury presentation",
+  "accounts": [
+    {
+      "name": "Демо-счёт для жюри",
+      "type": "ACCOUNT_TYPE_TINKOFF",
+      "status": "ACCOUNT_STATUS_OPEN",
+      "total_rub": 350000.00,
+      "bonds_rub": 42846.00
+    }
+  ],
+  "portfolio_total_rub": 350000.00,
+  "bonds_n": 3,
+  "favorites_n": 5,
+  "favorites_bonds_n": 3,
+  "favorites_error": null,
+  "bonds": [
+    {
+      "account_name": "Демо-счёт для жюри",
+      "ticker": "RU000A106MV2",
+      "name": "МГКЛ 001Р-04",
+      "figi": "BBG00HVTY8N4",
+      "uid": "demo-mgkl-001p04",
+      "isin": "RU000A106MV2",
+      "qty": 40,
+      "face": 1000.0,
+      "current_price_pct": 35.0,
+      "nkd": 0.0,
+      "value_rub": 14000.00,
+      "value_known": true,
+      "coupon_rub": 30.0,
+      "source": "portfolio",
+      "in_favorites": true,
+      "class_code": "TQCB"
+    },
+    {
+      "account_name": "Демо-счёт для жюри",
+      "ticker": "MGKL1P3",
+      "name": "МГКЛ 001PS-03",
+      "figi": "BBG00HVTY9N5",
+      "uid": "demo-mgkl-001ps03",
+      "isin": "RU000A107NE3",
+      "qty": 20,
+      "face": 1000.0,
+      "current_price_pct": 68.0,
+      "nkd": 12.3,
+      "value_rub": 13846.00,
+      "value_known": true,
+      "coupon_rub": 34.17,
+      "source": "portfolio",
+      "in_favorites": true,
+      "class_code": "TQCB"
+    },
+    {
+      "account_name": "Демо-счёт для жюри",
+      "ticker": "MONO1P6",
+      "name": "Монополия 001P-06",
+      "figi": "BBG00JN2H7M6",
+      "uid": "demo-monopoly-001p06",
+      "isin": "RU000A108FR8",
+      "qty": 25,
+      "face": 1000.0,
+      "current_price_pct": 60.0,
+      "nkd": 5.0,
+      "value_rub": 15000.00,
+      "value_known": true,
+      "coupon_rub": 40.0,
+      "source": "portfolio",
+      "in_favorites": true,
+      "class_code": "TQCB"
+    }
+  ],
+  "favorites": [
+    {
+      "ticker": "RU000A106MV2",
+      "name": "МГКЛ 001Р-04",
+      "figi": "BBG00HVTY8N4",
+      "uid": "demo-mgkl-001p04",
+      "isin": "RU000A106MV2",
+      "instrument_type": "BOND",
+      "class_code": "TQCB"
+    },
+    {
+      "ticker": "MGKL1P3",
+      "name": "МГКЛ 001PS-03",
+      "figi": "BBG00HVTY9N5",
+      "uid": "demo-mgkl-001ps03",
+      "isin": "RU000A107NE3",
+      "instrument_type": "BOND",
+      "class_code": "TQCB"
+    },
+    {
+      "ticker": "MONO1P6",
+      "name": "Монополия 001P-06",
+      "figi": "BBG00JN2H7M6",
+      "uid": "demo-monopoly-001p06",
+      "isin": "RU000A108FR8",
+      "instrument_type": "BOND",
+      "class_code": "TQCB"
+    },
+    {
+      "ticker": "AFLT",
+      "name": "Аэрофлот",
+      "figi": "BBG000003TZ8",
+      "uid": "demo-share-aflt",
+      "isin": "RU0007660125",
+      "instrument_type": "SHARE",
+      "class_code": "TQBR"
+    },
+    {
+      "ticker": "CNRU",
+      "name": "Циан",
+      "figi": "BBG00R0SGQC7",
+      "uid": "demo-share-cnru",
+      "isin": "US83418T1088",
+      "instrument_type": "SHARE",
+      "class_code": "TQBR"
+    }
+  ],
+  "_note": "Демо-портфель для показа жюри. Позиции вымышленные, но структура как из боевого API. 3 облигации: Монополия 001P-06 (25 шт ≈15 000 ₽ ~4.3%), МГКЛ 001Р-04 (40 шт ≈14 000 ₽ ~4%), МГКЛ 001PS-03 (20 шт ≈13 846 ₽). Всего облигаций ~42 846 ₽ из 350k. Купоны: Монополия 40 ₽/шт, МГКЛ 30 и 34.17 ₽/шт."
+}

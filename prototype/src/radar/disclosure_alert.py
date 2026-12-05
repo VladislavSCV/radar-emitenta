@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .card import Card, build_card
 from .corpus import load_corpus
+from .freshness import disclosure_fresh
 from .llm import KeywordClient
 from .pulse import enrich_pulse_fields
 
@@ -17,15 +18,28 @@ def is_disclosure_url(url: str) -> bool:
     return "e-disclosure.ru" in (url or "").lower()
 
 
-def load_disclosure_alert(path: Path | None = None) -> Card | None:
-    """Последнее красное или жёлтое сообщение с проверенной цитатой."""
+def load_disclosure_alert(
+    path: Path | None = None,
+    *,
+    require_fresh: bool = True,
+    allow_non_disclosure: bool = False,
+) -> Card | None:
+    """Последнее красное/жёлтое сообщение с проверенной цитатой.
+
+    По умолчанию — только свежее (сегодня МСК) раскрытие e-disclosure, как в проде.
+    Для показа зафиксированного реального документа (демо-режим R1) можно ослабить
+    фильтры: ``require_fresh=False`` (историчный документ) и
+    ``allow_non_disclosure=True`` (источник — реальная публикация СМИ, не ЦРКИ).
+    """
     path = path or (ROOT / "data" / "e_disclosure_texts.txt")
     if not path.is_file():
         return None
     client = KeywordClient()
     hits: list[Card] = []
     for message in load_corpus(path):
-        if not is_disclosure_url(message.source_url):
+        if not allow_non_disclosure and not is_disclosure_url(message.source_url):
+            continue
+        if require_fresh and not disclosure_fresh(message.published_at):
             continue
         card = build_card(
             message.text,
@@ -33,7 +47,7 @@ def load_disclosure_alert(path: Path | None = None) -> Card | None:
             source_url=message.source_url,
             source_date=message.published_at,
             issuer_name=message.issuer,
-            instrument_name=message.issuer,
+            instrument_name=message.instrument or message.issuer,
         )
         card = enrich_pulse_fields(card, client=client)
         if card.verified and card.quote and card.level in {"red", "yellow"}:

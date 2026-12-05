@@ -88,6 +88,33 @@ def list_verified_events() -> dict:
     return {"n": len(cards), "events": [_public(c) for c in cards]}
 
 
+# ── публичные хелперы для demo_mcp.py ──
+def _match_issuer(card: dict, issuer_query: str) -> bool:
+    """Совпадение карточки с запросом эмитента (нечёткий поиск)."""
+    q = (issuer_query or "").strip().lower()
+    if not q:
+        return False
+    blob = f"{card.get('issuer_name','')} {card.get('instrument_name','')} {card.get('ticker','')}".lower()
+    return q in blob
+
+
+def _card_summary(card: dict) -> dict:
+    """Краткая сводка карточки для вывода."""
+    return {
+        "issuer": card.get("issuer_name"),
+        "instrument": card.get("instrument_name"),
+        "ticker": card.get("ticker"),
+        "level": card.get("level"),
+        "level_label": card.get("level_label"),
+        "event_type": card.get("event_type"),
+        "headline": card.get("headline"),
+        "quote": (card.get("quote") or "")[:200],
+        "source_url": card.get("source_url"),
+        "source_date": card.get("source_date"),
+        "verified": card.get("verified"),
+    }
+
+
 def _result_text(obj: dict) -> dict:
     text = json.dumps(obj, ensure_ascii=False, indent=2)
     return {"content": [{"type": "text", "text": text}], "structuredContent": obj}

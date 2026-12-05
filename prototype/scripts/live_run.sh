@@ -2,7 +2,7 @@
 set -euo pipefail
 cd /home/vs/SCIENCE/Business/tb/prototype
 .venv/bin/python run.py sources pull --source tinvest --query МГКЛ
-.venv/bin/python run.py run --input data/live_events.txt --client auto --enrich
+.venv/bin/python run.py run --input data/sandbox_events.txt --client auto --enrich
 .venv/bin/python scripts/fix_pulse_cards.py
 .venv/bin/python - <<'PY'
 import json

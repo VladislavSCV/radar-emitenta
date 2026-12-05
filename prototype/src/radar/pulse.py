@@ -12,6 +12,7 @@ _LEVEL_TAG = {"red": "Важно", "yellow": "Внимание", "info": "К с�
 _TICKER_FALLBACK = {
     "МГКЛ": ("MGKL", "https://www.tbank.ru/invest/bonds/RU000A106MV2/"),
     "МОСГОРЛОМБАРД": ("MGKL", "https://www.tbank.ru/invest/bonds/RU000A106MV2/"),
+    "МОНОПОЛИЯ": ("MONO1P6", "https://www.tbank.ru/invest/bonds/MONO1P6/"),
     "УРОЖАЙ": ("УРОЖАЙ", "https://www.tbank.ru/invest/bonds/RU000A108FE8/"),
     "СИБСУЛЬФУР": ("СИБСУЛЬФУР", "https://www.tbank.ru/invest/bonds/RU000A1098T4/"),
     "КЛВЗ": ("КЛВЗ", "https://www.tbank.ru/invest/bonds/RU000A10AZG2/"),
@@ -24,6 +25,9 @@ _RELATED = {
         {"label": "МГКЛ 001Р-04", "url": "https://www.tbank.ru/invest/bonds/RU000A106MV2/"},
         {"label": "МГКЛ 001PS-03", "url": "https://www.tbank.ru/invest/bonds/MGKL1P3/"},
         {"label": "МГКЛ 001PS-02", "url": "https://www.tbank.ru/invest/bonds/MGKL1P2/"},
+    ],
+    "MONO1P6": [
+        {"label": "Монополия 001P-06", "url": "https://www.tbank.ru/invest/bonds/MONO1P6/"},
     ],
 }
 
@@ -265,8 +269,14 @@ def build_agent_assessment(card: Card) -> dict[str, Any]:
     return assessment
 
 
-def journal_from_cards(cards: list[Card], portfolio: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Журнал только по собранным карточкам и кэшу портфеля. Без дорисованных счётчиков."""
+def journal_from_cards(cards: list[Card], portfolio: dict[str, Any] | None = None,
+                       channel: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Журнал только по собранным карточкам и кэшу портфеля. Без дорисованных счётчиков.
+
+    ``channel`` — замер живого канала раскрытий
+    (``pulled_relevant`` / ``verified_cards``). Если передан, считаем ложные тревоги
+    по определению: извлечённое релевантное сообщение, чья цитата не подтвердилась.
+    """
     port = portfolio or {}
     verified = sum(1 for c in cards if c.verified)
     red = sum(1 for c in cards if c.level == "red")
@@ -281,35 +291,73 @@ def journal_from_cards(cards: list[Card], portfolio: dict[str, Any] | None = Non
     bonds_n = port.get("bonds_n")
     fav_n = port.get("favorites_bonds_n")
     total_rub = port.get("portfolio_total_rub")
-    return {
+
+    false_alarms: int | None = None
+    precision: float | None = None
+    precision_n: int | None = None
+    definition: str | None = None
+    precision_scope: str | None = None
+    if channel:
+        pulled = channel.get("pulled_relevant")
+        ver = channel.get("verified_cards")
+        src_name = channel.get("source")
+        precision_scope = "канал раскрытий" + (f" ({src_name})" if src_name else "")
+        if pulled is not None and ver is not None:
+            pulled_i, ver_i = int(pulled), int(ver)
+            precision_n = pulled_i
+            false_alarms = max(0, pulled_i - ver_i)
+            precision = round(ver_i / pulled_i, 4) if pulled_i else None
+            definition = (
+                "Ложная тревога = по бумаге извлечено релевантное сообщение, "
+                "но цитата не подтвердилась в источнике. "
+                "precision = verified / pulled_relevant; false_alarms = pulled_relevant − verified."
+            )
+
+    if false_alarms is None:
+        note = (
+            f"Облигаций в позициях: {bonds_n if bonds_n is not None else '—'}. "
+            f"Облигаций в избранном: {fav_n if fav_n is not None else '—'}. "
+            f"Оценка счетов: {total_rub if total_rub is not None else '—'} ₽. "
+            "Ложные тревоги отдельно не считали. Пуш-сообщение — макет. Журнал прогонов и комментарии — в базе."
+        )
+    else:
+        note = (
+            f"Общий канал раскрытий: извлечено релевантных {precision_n}, "
+            f"проверено цитатой {ver}, ложных тревог {false_alarms}, "
+            f"precision {precision}. {definition}"
+        )
+
+    out: dict[str, Any] = {
         "total": len(cards),
         "accepted": verified,
         "red": red,
         "yellow": yellow,
-        "false_alarms": None,
+        "false_alarms": false_alarms,
         "portfolio_total_rub": total_rub,
         "bonds_n": bonds_n,
         "favorites_bonds_n": fav_n,
         "position_source": src or None,
         "quality": f"Журнал этой сборки: карточки только по бумагам из выгрузки ({src_label}).",
-        "note": (
-            f"Облигаций в позициях: {bonds_n if bonds_n is not None else '—'}. "
-            f"Облигаций в избранном: {fav_n if fav_n is not None else '—'}. "
-            f"Оценка счетов: {total_rub if total_rub is not None else '—'} ₽. "
-            "Ложные тревоги отдельно не считали. Пуш-сообщение — макет. Журнал прогонов и комментарии — в базе."
-        ),
+        "note": note,
         "cases": [
             {"paper": c.instrument_name or c.issuer_name, "level": c.level, "type": c.event_type}
             for c in cards
         ],
     }
+    if channel:
+        out["precision"] = precision
+        out["precision_n"] = precision_n
+        out["precision_scope"] = precision_scope
+        out["false_alarms_definition"] = definition
+    return out
 
 
-def stamp_journal(cards: list[Card], portfolio: dict[str, Any] | None = None) -> dict[str, Any]:
+def stamp_journal(cards: list[Card], portfolio: dict[str, Any] | None = None,
+                  channel: dict[str, Any] | None = None) -> dict[str, Any]:
     from .portfolio import load_cached_portfolio
 
     port = portfolio if portfolio is not None else (load_cached_portfolio() or {})
-    journal = journal_from_cards(cards, port)
+    journal = journal_from_cards(cards, port, channel=channel)
     for c in cards:
         c.my_signals = dict(journal)
     return journal
@@ -327,10 +375,10 @@ def build_event_thread(card: Card) -> dict[str, Any]:
     paper = (card.instrument_name or card.issuer_name or ticker).replace(" ", "_")
     return {
         "thread_key": f"{paper}:{card.event_type or 'event'}",
-        "title": f"Общее обсуждение: {event_name}",
-        "subtitle": "Верх у каждого свой. Комментарии общие и пишутся в базу, без сумм.",
+        "title": f"Пример обсуждения: {event_name}",
+        "subtitle": "Верх у каждого свой. Пример комментариев — общий, без сумм.",
         "privacy": "Позиции и суммы в комментарий не подставляются.",
-        "comments_hint": "Реплики по этой ситуации пишет модель. Свой комментарий сохраняется в базу. Это не живой тред Пульса.",
+        "comments_hint": "Пример обсуждения для показа (не живая лента). Свой комментарий сохраняется в базу проекта.",
         "comments": [],
         "holders_in_thread": None,
         "reactions": None,
@@ -339,15 +387,49 @@ def build_event_thread(card: Card) -> dict[str, Any]:
 
 
 def build_trust_report(card: Card) -> dict[str, Any]:
-    source_type = "Официальное событие по выпуску" if card.source_url.startswith("tinvest://") else "Официальный документ"
+    url = card.source_url or ""
+    ev = card.evidence or ""
+    if ev == "api_execution_code" or url.startswith("tinvest://bond-event"):
+        source_type = "API T-Invest (событие выпуска), не текст центра раскрытия"
+        limitations = (
+            "Цитата сверяется с текстом, который собрали из полей API. "
+            "Это не дословное раскрытие e-disclosure. Не ИИР."
+        )
+    elif ev == "api_candles" or url.startswith("tinvest://candle"):
+        source_type = "API T-Invest (дневные свечи), не сообщение эмитента"
+        limitations = (
+            "Цитата сверяется с текстом, собранным из свечей API. "
+            "Это не дословное раскрытие e-disclosure. Не ИИР."
+        )
+    elif ev == "disclosure_message" or "disclosure.ru" in url.lower():
+        source_type = "Сообщение центра раскрытия (disclosure.ru / АК&М)"
+        limitations = (
+            "Не прогнозируем цену и не даём ИИР; показываем только подтверждённый факт и следующий разбор."
+        )
+    elif ev == "real_document":
+        source_type = "Реальный документ источника (открывается по ссылке)"
+        limitations = (
+            "Не прогнозируем цену и не даём ИИР; показываем только подтверждённый факт и следующий разбор."
+        )
+    elif ev == "demo_corpus":
+        source_type = "Демо-корпус (пример, не боевой документ)"
+        limitations = "Демонстрационный пример для показа; не выдаётся за реальное раскрытие."
+    elif "e-disclosure.ru" in url.lower():
+        source_type = "Сообщение центра раскрытия"
+        limitations = (
+            "Не прогнозируем цену и не даём ИИР; показываем только подтверждённый факт и следующий разбор."
+        )
+    else:
+        source_type = "Официальный документ / лента источника"
+        limitations = (
+            "Не прогнозируем цену и не даём ИИР; показываем только подтверждённый факт и следующий разбор."
+        )
     evidence = 1 if card.verified and card.quote else 0
     return {
         "source_type": source_type,
         "quote_checked": bool(card.verified and card.quote),
         "evidence_count": evidence,
-        "limitations": (
-            "Не прогнозируем цену и не даём ИИР; показываем только подтверждённый факт, контекст и следующий разбор."
-        ),
+        "limitations": limitations,
     }
 
 
@@ -386,12 +468,27 @@ def assistant_prompt(card: Card) -> str:
     )
     src = card.source_url or "ссылка на документ не указана"
     paper = card.instrument_name or card.issuer_name or "облигации эмитента"
+    extra = ""
+    explain = card.explain or {}
+    if explain.get("cause"):
+        extra += f" Подтверждённый разбор причины: {explain['cause']}"
+    if explain.get("dates"):
+        bits = "; ".join(f"{d.get('k')}: {d.get('v')}" for d in explain["dates"] if d.get("k") and d.get("v"))
+        if bits:
+            extra += f" Сроки: {bits}."
+    if explain.get("context"):
+        extra += " Контекст: " + " ".join(str(x) for x in explain["context"] if x)
+    links = explain.get("links") or card.post_links or []
+    http_links = [L.get("url") for L in links if str(L.get("url") or "").startswith("http")]
+    if http_links:
+        extra += " Ссылки: " + ", ".join(http_links[:4]) + "."
     return (
         f"По бумаге {paper} ({card.issuer_name}) пришло событие уровня «{tag}»: "
         f"{card.headline or card.what_happened or card.event_type}. "
         f"{quote_line} "
-        f"Источник: {src}. "
+        f"Источник: {src}.{extra} "
         "Объясни простыми словами, что произошло, какие сроки важны и на что смотреть держателю. "
+        "Опирайся только на факты выше. Не выдумывай новости. "
         "Не давай торговых советов и не говори, покупать или продавать."
     )
 
@@ -457,7 +554,7 @@ def holder_snapshot(card: Card) -> dict[str, Any]:
             "portfolio_total_rub": round(portfolio_total, 2) if portfolio_total is not None else None,
             "portfolio_share_pct": share_pct,
             "concentration": concentration,
-            "demo": False,
+            "demo": src == "demo",
             "in_portfolio": True,
             "in_favorites": bool(meta.get("in_favorites")),
             "paper": real.name or paper,
@@ -474,7 +571,7 @@ def holder_snapshot(card: Card) -> dict[str, Any]:
             "portfolio_total_rub": round(total_real, 2) if total_real else 0,
             "portfolio_share_pct": None,
             "concentration": "нет позиции",
-            "demo": False,
+            "demo": src == "demo",
             "in_portfolio": False,
             "in_favorites": True,
             "paper": real.name or paper,
@@ -622,6 +719,105 @@ def enrich_for_you(card: Card, client: Any = None) -> Card:
     return card
 
 
+def build_ai_idea_rules(card: Card, snap: dict[str, Any]) -> str:
+    """Запасная «идея» без модели — по типу события, без выдуманных цифр.
+
+    Это гипотеза/мысль «о чём стоит подумать», а не факт и не совет.
+    """
+    et = card.event_type or ""
+    held = bool(snap.get("in_portfolio"))
+    coupon = snap.get("next_coupon_rub")
+    coupon_txt = f" ≈ {_rub(coupon)} ₽" if coupon else ""
+    if not held:
+        return (
+            "Позиции нет — это повод просто присмотреться к бумаге на будущее, "
+            "без спешки и без опоры на один сигнал."
+        )
+    if et in {"payment_default", "payment_delay", "technical_default"}:
+        return (
+            f"Если это техническая задержка, а не отказ, деньги обычно приходят позже — "
+            f"держите купон{coupon_txt} в поле зрения и дождитесь следующего официального "
+            f"сообщения эмитента, прежде чем что-то менять."
+        )
+    if et == "offer":
+        return (
+            "Заранее уточните цену и дату оферты: если цена выкупа заметно выше текущей — "
+            "это повод рассмотреть предъявление, если ниже — наоборот."
+        )
+    if et == "rating_action":
+        return (
+            "Переоценку по позиции стоит ждать на ближайших движениях цены: если причиной "
+            "стала долговая нагрузка, давление на цену может держаться дольше одного дня."
+        )
+    if et == "coupon":
+        return (
+            f"Купон{coupon_txt} плановый — если эмитент платит в срок, дополнительных действий "
+            f"не нужно; отклонение от графика будет отдельным сигналом."
+        )
+    return (
+        "Важнее динамика следующих сообщений, чем один заголовок: держите бумагу в поле "
+        "зрения и сверяйтесь с первоисточником."
+    )
+
+
+_AI_IDEA_SYSTEM = """Ты добавляешь к разбору одну короткую «идею» — гипотезу или мысль,
+о которой стоит подумать держателю бумаги.
+Правила:
+- 1–2 предложения по-русски, спокойно, без паники. Максимум 240 символов.
+- Опирайся ТОЛЬКО на переданные факты. НЕ придумывай суммы, даты и проценты.
+- Это гипотеза/мысль, а НЕ факт и НЕ совет. Не говори «покупайте» / «продавайте».
+- Не пересказывай факты заново — добавь именно то, о чём стоит подумать.
+- Не используй слова: API, нейросеть, LLM, срочно, гарантирую.
+- Верни только текст идеи, без заголовка и markdown."""
+
+
+def ask_ai_idea(client: Any, card: Card, snap: dict[str, Any]) -> str:
+    if client is None or not hasattr(client, "complete"):
+        return ""
+    user = (
+        f"Бумага: {snap.get('paper')}\n"
+        f"Тикер: {snap.get('ticker')}\n"
+        f"Событие: {card.event_type} / {card.headline}\n"
+        f"Что случилось: {card.what_happened}\n"
+        f"Уровень: {card.level}\n"
+        f"Позиция (шт): {snap.get('qty')}\n"
+        f"Номинал позиции, ₽: {snap.get('notional_rub')}\n"
+        f"Ближайший купон по позиции, ₽: {snap.get('next_coupon_rub')}\n"
+        f"Цитата: {(card.quote or '')[:280]}\n"
+    )
+    try:
+        raw = (client.complete(_AI_IDEA_SYSTEM, user) or "").strip()
+    except Exception:
+        return ""
+    if not raw:
+        return ""
+    raw = raw.strip("«»\"'")
+    for prefix in ("Идея:", "Мысль:", "Гипотеза:", "Идея от ИИ:"):
+        if raw.lower().startswith(prefix.lower()):
+            raw = raw[len(prefix):].strip()
+    if len(raw) > 320:
+        cut = raw[:320]
+        dot = max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "))
+        raw = (cut[:dot + 1] if dot >= 120 else cut.rstrip(" ,;:") + "…")
+    bad = ("покупай", "продавай", "рекомендую купить", "рекомендую продать", "гарантирую")
+    if any(b in raw.lower() for b in bad):
+        return ""
+    return raw
+
+
+def enrich_ai_idea(card: Card, client: Any = None) -> Card:
+    snap = card.holder_position or holder_snapshot(card)
+    rules = build_ai_idea_rules(card, snap)
+    text = ask_ai_idea(client, card, snap) if client is not None else ""
+    if text:
+        card.ai_idea = text
+        card.ai_idea_source = "llm"
+    else:
+        card.ai_idea = rules
+        card.ai_idea_source = "rules"
+    return card
+
+
 def _humanize_client_text(s: str) -> str:
     if not s:
         return s
@@ -641,7 +837,7 @@ def _humanize_client_text(s: str) -> str:
     return " ".join(out.split())
 
 
-def enrich_pulse_fields(card: Card, client: Any = None) -> Card:
+def enrich_pulse_fields(card: Card, client: Any = None, idea_client: Any = None) -> Card:
     if not card.ticker:
         card.ticker = ticker_for(card.issuer_name, card.instrument_name)
     if not card.instrument_url:
@@ -671,6 +867,7 @@ def enrich_pulse_fields(card: Card, client: Any = None) -> Card:
     card.post_links = build_links(card)
     card.post_motivators = build_motivators(card)
     enrich_for_you(card, client=client)
+    enrich_ai_idea(card, client=(idea_client if idea_client is not None else client))
     card.signal_story = build_signal_story(card)
     card.agent_assessment = build_agent_assessment(card)
     card.my_signals = build_my_signals(card)

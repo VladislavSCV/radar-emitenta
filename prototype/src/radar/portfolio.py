@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass, asdict
 from pathlib import Path
 from typing import Any
@@ -110,7 +111,16 @@ def _qty(q: dict | None) -> float:
     return float(v or 0)
 
 
-def load_cached_portfolio(path: Path = PORTFOLIO_PATH) -> dict[str, Any] | None:
+def load_cached_portfolio(path: Path | None = None) -> dict[str, Any] | None:
+    """Кэш портфеля. Путь можно переопределить через ``RADAR_PORTFOLIO_PATH``.
+
+    Это разделяет боевой кэш (``data/my_portfolio.json``) и демо-портфель для жюри
+    (``data/demo_portfolio.json``): демо-прогоны НЕ должны затирать/засорять
+    боевой кэш и подмешивать демо-позиции в реальные карточки.
+    """
+    if path is None:
+        override = (os.environ.get("RADAR_PORTFOLIO_PATH") or "").strip()
+        path = Path(override) if override else PORTFOLIO_PATH
     if not path.is_file():
         return None
     try:
@@ -355,6 +365,35 @@ def _is_bond_position(p: dict[str, Any]) -> bool:
     return str(p.get("classCode") or "").upper() in _BOND_CLASS
 
 
+def _moex_isin_for_ticker(ticker: str) -> str:
+    """ISIN по тикеру через публичный MOEX ISS. Пустая строка, если не нашли.
+
+    Нужен, потому что MCP invest_get_favorite_instruments не отдаёт ISIN,
+    а профиль алертов матчится именно по ISIN.
+    """
+    t = (ticker or "").strip()
+    if not t:
+        return ""
+    try:
+        import urllib.parse
+
+        from .disclosure_feed import MOEX_SEARCH, _http_get
+
+        _, _, text = _http_get(MOEX_SEARCH.format(q=urllib.parse.quote(t)))
+        j = json.loads(text or "{}")
+    except Exception:
+        return ""
+    cols = j.get("securities", {}).get("columns", [])
+    data = j.get("securities", {}).get("data", [])
+    idx = {c: i for i, c in enumerate(cols)}
+    for row in data:
+        if "secid" in idx and str(row[idx["secid"]]).upper() == t.upper():
+            isin = str(row[idx["isin"]]) if "isin" in idx else ""
+            if isin:
+                return isin
+    return ""
+
+
 def sync_portfolio_mcp(env: dict[str, str]) -> dict[str, Any]:
     """Боевой портфель и избранное через MCP Т-Инвестиций.
 
@@ -484,6 +523,16 @@ def sync_portfolio_mcp(env: dict[str, str]) -> dict[str, Any]:
             "in_favorites": True,
             "class_code": f.get("class_code") or "",
         })
+
+    # Добор ISIN для бумаг, где MCP его не отдал (избранное/позиции): по тикеру через MOEX ISS.
+    _isin_cache: dict[str, str] = {}
+    for b in bonds:
+        if not str(b.get("isin") or "").strip() and b.get("ticker"):
+            tk = str(b["ticker"]).strip()
+            if tk not in _isin_cache:
+                _isin_cache[tk] = _moex_isin_for_ticker(tk)
+            if _isin_cache[tk]:
+                b["isin"] = _isin_cache[tk]
 
     payload = {
         "mode": "prod",

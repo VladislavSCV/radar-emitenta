@@ -1,10 +1,18 @@
 """Сборка карточки события: клиент предлагает, код проверяет."""
+import hashlib
 import json
 from dataclasses import dataclass, field, asdict
 from .fabrication import check_fabrications
 from .levels import classify_level, extract_deadline
 from .llm import LLMClient
 from .quote import verify_quote
+from .retro import reaction_text as _reaction_text
+
+
+def text_sha256(text: str) -> str:
+    """SHA-256 исходного текста — для аудита «по карточке достаётся документ»."""
+    return hashlib.sha256((text or "").encode("utf-8")).hexdigest()
+
 
 _IMPACT = {
     "red": {"direction": "negative",
@@ -14,12 +22,7 @@ _IMPACT = {
     "info": {"direction": "neutral",
              "text": "Просто новость по вашей бумаге — срочно ничего делать не нужно."},
 }
-_REACTION = {
-    "d1": "от −41% до −9%, медиана −35% (n = 6 эмитентов)",
-    "d5": "от −84% до −4%, медиана −60% (n = 5)",
-    "note": "Ретро-тест на первых неисполнениях, данные Мосбиржи по 21.11.2026. Данных мало. Часть падения часто случается ещё до сообщения (в 4 случаях из 6 цена упала на 27–58% заранее).",
-    "since": None,
-}
+# Ретро-факт берётся из data/retro_cases.json (см. radar.retro), не хардкодится.
 
 
 @dataclass
@@ -60,12 +63,24 @@ class Card:
     holder_position: dict | None = None
     for_you: str = ""
     for_you_source: str = ""  # llm | rules
+    # Дополнительная «идея»/гипотеза от модели — НЕ проверенный факт и НЕ совет.
+    # Показывается отдельным блоком, помеченным как гипотеза, чтобы не смешивать
+    # с фактами, сверенными кодом (цитата из источника).
+    ai_idea: str = ""
+    ai_idea_source: str = ""  # llm | rules
     agent_assessment: dict | None = None
     signal_story: list = field(default_factory=list)
     my_signals: dict | None = None
     event_thread: dict | None = None
     trust_report: dict | None = None
     assistant_suggestions: list = field(default_factory=list)
+    # Поясняющий пост: что / причина / сроки / контекст. Только проверенные факты.
+    explain: dict | None = None
+    # Происхождение сигнала: "" | "real_document" | "api_execution_code" | "demo_corpus".
+    # Нужно, чтобы не выдавать сигнал из кода исполнения API за цитату из документа.
+    evidence: str = ""
+    # SHA-256 исходного текста (source_text): аудит «документ за карточкой».
+    sha256: str = ""
 
     def to_json(self) -> str:
         return json.dumps(asdict(self), ensure_ascii=False, indent=2)
@@ -79,7 +94,7 @@ def build_card(text: str, client: LLMClient, source_url: str = "",
                 issuer_name=issuer_name or ext.issuer_name,
                 instrument_name=instrument_name or ext.instrument_name,
                 unknown=list(ext.unknown), deadline=extract_deadline(text),
-                source_text=text)
+                source_text=text, sha256=text_sha256(text))
     if ext.event_type == "none":
         card.event_type = "none"
         card.warnings.append("важного события нет: push не нужен")
@@ -93,14 +108,17 @@ def build_card(text: str, client: LLMClient, source_url: str = "",
     card.what_happened = ext.what_happened
     card.impact = dict(_IMPACT[card.level])
     if card.event_type in {"payment_default", "payment_delay", "technical_default"}:
-        card.reaction_text = dict(_REACTION)
+        card.reaction_text = _reaction_text()
     qr = verify_quote(ext.quote, text)
     if qr.ok:
         card.quote = ext.quote
         card.quote_position = {"start": qr.start, "end": qr.end}
     else:
         card.warnings.append(f"цитата отклонена: {qr.reason}")
-    issues = check_fabrications(f"{ext.headline} {ext.what_happened}", text)
+    issues = check_fabrications(
+        f"{ext.headline} {ext.what_happened}", text,
+        event_type=ext.event_type, issuer=card.issuer_name,
+    )
     card.warnings += [f"объяснение не проверено: {i}" for i in issues]
     card.verified = qr.ok and not issues
     return card

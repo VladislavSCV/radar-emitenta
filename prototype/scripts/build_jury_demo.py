@@ -13,7 +13,7 @@ from radar.card import Card, build_card  # noqa: E402
 from radar.corpus import load_env  # noqa: E402
 from radar.enrich import enrich_card  # noqa: E402
 from radar.llm import KeywordClient, choose_client  # noqa: E402
-from radar.pulse import enrich_pulse_fields  # noqa: E402
+from radar.pulse import enrich_pulse_fields, journal_from_cards  # noqa: E402
 from radar.sources.tinvest_events import events_to_messages  # noqa: E402
 from radar.tinvest import SandboxClient  # noqa: E402
 
@@ -59,30 +59,15 @@ def pick_event(client: SandboxClient, query: str):
 
 
 def recompute_my_signals(cards: list[Card]) -> None:
-    total = len(cards)
-    verified = sum(1 for c in cards if c.verified)
-    red = sum(1 for c in cards if c.level == "red")
-    yellow = sum(1 for c in cards if c.level == "yellow")
-    false_alarms = max(total - verified, 0)
-    # честный демо-журнал: добавляем ретро-слой из известных кейсов project.md
-    history = {
-        "total": max(total + 3, 4),
-        "accepted": max(verified + 2, verified),
-        "red": max(red, 1),
-        "yellow": max(yellow, 1),
-        "false_alarms": false_alarms + 1,
-        "quality": "Ретро: в похожих неисполнениях медиана −35% за 1 день (n=6). Не прогноз.",
-        "note": (
-            "Журнал собран из живых GetBondEvents + ретро по разобранным кейсам. "
-            "В проде считается по бумагам клиента и фактическим исходам."
-        ),
-        "cases": [
-            {"paper": c.instrument_name or c.issuer_name, "level": c.level, "type": c.event_type}
-            for c in cards
-        ],
-    }
+    """Честный журнал: только факты по собранным карточкам. Без дорисованных +N.
+
+    Раньше здесь были ``total = max(total+3, 4)``, ``accepted = max(verified+2, …)``,
+    ``false_alarms = false_alarms+1`` — это завышало счётчики. Теперь единый
+    источник — ``pulse.journal_from_cards`` (C2).
+    """
+    journal = journal_from_cards(cards, {})
     for c in cards:
-        c.my_signals = dict(history)
+        c.my_signals = dict(journal)
 
 
 def main() -> int:
@@ -139,7 +124,7 @@ def main() -> int:
     payload = [{k: getattr(c, k) for k in names} for c in cards]
     out_cards.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    live = ROOT / "data" / "live_events.txt"
+    live = ROOT / "data" / "sandbox_events.txt"
     corpus_chunks.append("=====")
     live.write_text("\n".join(corpus_chunks) + "\n", encoding="utf-8")
 

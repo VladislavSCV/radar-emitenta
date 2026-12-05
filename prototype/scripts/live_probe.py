@@ -16,7 +16,7 @@ from radar.enrich import enrich_card  # noqa: E402
 from radar.tinvest import SandboxClient  # noqa: E402
 
 env = load_env(ROOT / ".env")
-msgs = load_corpus(ROOT / "data" / "live_events.txt")
+msgs = load_corpus(ROOT / "data" / "sandbox_events.txt")
 interesting = [m for m in msgs if "CALL" in m.text or "просроч" in m.text.lower()]
 print("interesting", len(interesting))
 if not interesting:

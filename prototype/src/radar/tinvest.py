@@ -52,6 +52,20 @@ class BondEvent:
     raw: dict = field(default_factory=dict)
 
 
+@dataclass
+class ShareDividend:
+    amount: float | None
+    currency: str
+    payment_date: str
+    declared_date: str
+    last_buy_date: str
+    record_date: str
+    dividend_type: str
+    close_price: float | None
+    yield_value: float | None
+    raw: dict = field(default_factory=dict)
+
+
 def market_client(env: dict, timeout: float = 30.0) -> "SandboxClient":
     """GetBondEvents и свечи. Боевой REST с T_INVEST_TOKEN, иначе песочница."""
     prod = (env.get("T_INVEST_TOKEN") or env.get("T_INVEST_PROD_TOKEN") or "").strip()
@@ -191,22 +205,48 @@ class SandboxClient:
             out.append((day, px))
         return out
 
-    def get_daily_candles(self, instrument_id: str, days: int = 15) -> list[tuple[str, float]]:
-        """Дневные закрытия: (дата YYYY-MM-DD, цена)."""
+    def get_dividends(
+        self,
+        *,
+        figi: str = "",
+        instrument_id: str = "",
+        days_back: int = 60,
+        days_forward: int = 60,
+    ) -> list[ShareDividend]:
+        """Календарь дивидендов. Фильтр API — по record_date."""
         now = datetime.now(timezone.utc)
-        data = self.call("MarketDataService/GetCandles", {
-            "instrumentId": instrument_id,
-            "from": (now - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "to": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "interval": "CANDLE_INTERVAL_DAY",
-        })
-        out: list[tuple[str, float]] = []
-        for candle in data.get("candles") or []:
-            px = quotation_float(candle.get("close"))
-            if px is None:
-                continue
-            day = str(candle.get("time") or "")[:10]
-            out.append((day, px))
+        body: dict[str, Any] = {
+            "from": (now - timedelta(days=days_back)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "to": (now + timedelta(days=days_forward)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        }
+        if figi:
+            body["figi"] = figi
+        if instrument_id:
+            body["instrumentId"] = instrument_id
+        if not figi and not instrument_id:
+            return []
+        data = self.call("InstrumentsService/GetDividends", body)
+        out: list[ShareDividend] = []
+        for row in data.get("dividends") or []:
+            net = row.get("dividendNet") or row.get("dividend_net") or {}
+            amount = quotation_float(net)
+            if amount is None and isinstance(net, dict):
+                try:
+                    amount = float(net.get("units") or 0) + float(net.get("nano") or 0) / 1_000_000_000
+                except (TypeError, ValueError):
+                    amount = None
+            out.append(ShareDividend(
+                amount=amount,
+                currency=str(net.get("currency") or "rub"),
+                payment_date=str(row.get("paymentDate") or row.get("payment_date") or ""),
+                declared_date=str(row.get("declaredDate") or row.get("declared_date") or ""),
+                last_buy_date=str(row.get("lastBuyDate") or row.get("last_buy_date") or ""),
+                record_date=str(row.get("recordDate") or row.get("record_date") or ""),
+                dividend_type=str(row.get("dividendType") or row.get("dividend_type") or ""),
+                close_price=quotation_float(row.get("closePrice") or row.get("close_price")),
+                yield_value=quotation_float(row.get("yieldValue") or row.get("yield_value")),
+                raw=row,
+            ))
         return out
 
     def post_order(self, account_id: str, instrument_id: str, direction: str,

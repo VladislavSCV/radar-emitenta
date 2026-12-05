@@ -5,6 +5,7 @@ from datetime import date
 
 from .card import Card
 from .httpjson import ApiError
+from .retro import reaction_text as _reaction_text
 from .signals import silent_drawdown
 from .tinvest import SandboxClient
 
@@ -67,12 +68,7 @@ def enrich_card(card: Card, client: SandboxClient, query: str | None = None) -> 
             card.price_change = f"{sign}{ch:.1f}%"
         since = _since_pct(prices, event_index)
         if card.reaction_text is None and card.level == "red":
-            card.reaction_text = {
-                "d1": "от −41% до −9%, медиана −35% (n = 6 эмитентов)",
-                "d5": "от −84% до −4%, медиана −60% (n = 5)",
-                "note": "Ретро-тест на первых неисполнениях, данные Мосбиржи по 21.11.2026.",
-                "since": since,
-            }
+            card.reaction_text = {**_reaction_text(), "since": since}
         elif card.reaction_text is not None and since:
             card.reaction_text = dict(card.reaction_text)
             card.reaction_text["since"] = since

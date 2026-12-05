@@ -1,0 +1,99 @@
+{
+  "generated_utc": "2026-12-03T00:55:02.385412+00:00",
+  "profile": {
+    "kind": "real",
+    "bonds_n": 0,
+    "favorites_n": 3
+  },
+  "alerts": [
+    {
+      "id": "9509503",
+      "issuer": "АО \"МОНОПОЛИЯ\"",
+      "event_type": "put_right",
+      "level": "yellow",
+      "headline": "Возникновение у владельцев облигаций эмитента права требовать от эмитента досрочного погашения принадлежащих им облигаций",
+      "quote": "Возникновение у владельцев облигаций эмитента права требовать от эмитента досрочного погашения принадлежащих им облигаций",
+      "source_url": "https://www.disclosure.ru/rus/corpnews/news.shtml?newsisn=9509503",
+      "date": "02.12.2026",
+      "verified": true,
+      "priority": 2,
+      "matched": [
+        {
+          "isin": "RU000A10C5Z7",
+          "secid": "RU000A10C5Z7",
+          "shortname": "МОНОП 1P06",
+          "emitent_inn": "7810766685",
+          "in_portfolio": false,
+          "in_favorites": true,
+          "qty": 0.0,
+          "value_rub": 0.0,
+          "ticker": "RU000A10C5Z7",
+          "name": "Монополия 001P-06"
+        }
+      ],
+      "bonds_matched_n": 1,
+      "notification": {
+        "title": "Радар · МОНОП 1P06",
+        "body": "Возникновение у владельцев облигаций эмитента права требовать от эмитента досрочного погашения принадлежащих им облигаций. По вашей бумаге в избранном: 1."
+      },
+      "card": {
+        "what_happened": "Возникновение у владельцев облигаций эмитента права требовать от эмитента досрочного погашения принадлежащих им облигаций",
+        "quote": "Возникновение у владельцев облигаций эмитента права требовать от эмитента досрочного погашения принадлежащих им облигаций",
+        "level_label": "Внимание",
+        "deadline": null,
+        "impact": null,
+        "source_date": "02.12.2026",
+        "source_url": "https://www.disclosure.ru/rus/corpnews/news.shtml?newsisn=9509503",
+        "evidence": "disclosure_message",
+        "verified": true
+      },
+      "profile_kind": "real",
+      "demo": false
+    }
+  ],
+  "demo_fallback": {
+    "id": "demo-fallback",
+    "issuer": "ООО «Монополия»",
+    "event_type": "technical_default",
+    "level": "red",
+    "headline": "Признаки технического дефолта",
+    "quote": "Технический дефолт по выпуску: Монополия 001P-06 (ISIN RU000A108FR8).",
+    "source_url": "https://www.disclosure.ru/rus/corpnews/index.shtml",
+    "date": null,
+    "verified": true,
+    "priority": 3,
+    "matched": [
+      {
+        "isin": "RU000A108FR8",
+        "shortname": "Монополия 001P-06",
+        "in_portfolio": true,
+        "in_favorites": true,
+        "qty": 25,
+        "value_rub": 15000.0,
+        "ticker": "MONO1P6",
+        "name": "Монополия 001P-06"
+      }
+    ],
+    "bonds_matched_n": 1,
+    "notification": {
+      "title": "Радар · MONO1P6",
+      "body": "Признаки технического дефолта. По вашей бумаге в портфеле: 1 выпуск."
+    },
+    "card": {
+      "what_happened": "Технический дефолт по выпуску: Монополия 001P-06 (ISIN RU000A108FR8).",
+      "quote": "Технический дефолт по выпуску: Монополия 001P-06 (ISIN RU000A108FR8).",
+      "level_label": "Дефолт-риск",
+      "deadline": null,
+      "impact": {
+        "direction": "negative",
+        "text": "По документу есть проблемы с выплатой или обязательствами. Имеет смысл открыть бумагу и спокойно разобраться."
+      },
+      "source_date": null,
+      "source_url": "https://www.disclosure.ru/rus/corpnews/index.shtml",
+      "evidence": "demo_corpus",
+      "verified": true
+    },
+    "profile_kind": "real",
+    "demo": true
+  }
+}

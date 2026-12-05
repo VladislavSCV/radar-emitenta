@@ -1,4 +1,4 @@
-"""Проверка выдумок: суммы и даты в объяснении должны быть в источнике."""
+"""Проверка выдумок: суммы, даты, тип события и эмитент в объяснении должны быть в источнике."""
 import re
 from datetime import date
 from decimal import Decimal, InvalidOperation
@@ -11,6 +11,34 @@ _DATE_WORD = re.compile(r"\b(\d{1,2})\s+(" + "|".join(MONTHS) + r")\s+(\d{4})")
 _AMOUNT = re.compile(
     r"(\d[\d\s ]*(?:[.,]\d+)?)\s*(млрд|млн|тыс|руб|₽|р\.)", re.I)
 _MULT = {"млрд": Decimal(10) ** 9, "млн": Decimal(10) ** 6, "тыс": Decimal(1000)}
+
+# B4: чтобы подтвердить ЗАЯВЛЕННЫЙ тип события, в ИСТОЧНИКЕ должна найтись
+# соответствующая формулировка. Иначе тип мог быть выдуман моделью.
+_EVENT_EVIDENCE = {
+    "technical_default": r"техническ\w* дефолт",
+    "payment_default": r"не исполнил|не выплатил|не произв[её]л\w*|не произвед\w+|неисполнени",
+    "payment_delay": r"задержк|задержив|перенос\w* выплат",
+    "bankruptcy": r"банкротств|о намерении обратиться в арбитражн|заявлен\w+ иск",
+    "covenant_breach": r"нарушен\w+ ковенант|ковенант\w+ наруш",
+    "price_drop": r"снижени\w+ цен|просадк\w+ цен|цена облигаци\w+ сниз",
+    "offer": r"оферт",
+    "rating_action": r"рейтинг",
+    "management_change": r"смен\w+ (генерального|руководител)|назначен\w+ нов",
+    "terms_change": r"изменени\w+ условий|изменени\w+ параметров",
+    "major_deal": r"существенн\w+ сделк|крупн\w+ сделк",
+}
+
+_LEGAL_FORM = re.compile(
+    r"^(АО|ПАО|ЗАО|ОАО|ООО|ППК|МКПАО|НАО|АНО|АКБ|Банк)\s+", re.I)
+
+
+def _issuer_core(name: str) -> str:
+    """Ядро названия эмитента без орг-правовой формы и кавычек, для сверки."""
+    s = (name or "").strip()
+    s = _LEGAL_FORM.sub("", s)
+    s = s.replace("«", "").replace("»", "").replace('"', "").strip()
+    return s
+
 
 
 def find_dates(text: str) -> list[tuple[int, str]]:
@@ -43,8 +71,14 @@ def find_amounts(text: str) -> set[Decimal]:
     return out
 
 
-def check_fabrications(explanation: str, source_text: str) -> list[str]:
-    """Список замечаний; пусто = всё подтверждено источником."""
+def check_fabrications(explanation: str, source_text: str,
+                       event_type: str | None = None,
+                       issuer: str | None = None) -> list[str]:
+    """Список замечаний; пусто = всё подтверждено источником.
+
+    Проверяем: даты, суммы, заявленный тип события и упомянутого эмитента.
+    Новые аргументы ``event_type``/``issuer`` необязательны (обратная совместимость).
+    """
     issues = []
     src_dates = {d for _, d in find_dates(source_text)}
     for _, d in find_dates(explanation):
@@ -54,4 +88,13 @@ def check_fabrications(explanation: str, source_text: str) -> list[str]:
     for a in sorted(find_amounts(explanation)):
         if a not in src_amounts:
             issues.append(f"сумма {a} не найдена в источнике")
+    # B4: тип события должен подтверждаться формулировкой в источнике
+    if event_type and event_type in _EVENT_EVIDENCE:
+        if not re.search(_EVENT_EVIDENCE[event_type], source_text or "", re.I):
+            issues.append(f"тип события «{event_type}» не подтверждён источником")
+    # B4: эмитент, названный в объяснении, должен быть в источнике
+    core = _issuer_core(issuer or "")
+    if core and core.lower() in (explanation or "").lower():
+        if core.lower() not in (source_text or "").lower():
+            issues.append(f"эмитент «{core}» упомянут в объяснении, но не найден в источнике")
     return issues

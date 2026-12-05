@@ -1,4 +1,4 @@
-"""Что можно показывать в ленте: только недавнее."""
+"""Свежесть алертов: живые сигналы да, архив и дальний график — нет."""
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta, timezone
@@ -31,11 +31,24 @@ def parse_day(raw: str | None) -> date | None:
 
 
 def share_day_fresh(candle_day: date | None, today: date | None = None) -> bool:
-    """Последняя дневная свеча — сегодня или предыдущий торговый день по Москве."""
+    """Цена: свеча сегодняшней сессии или только что закрывшейся предыдущей.
+
+    Падение/рост из избранного — нормальный сигнал (CNRU −3% и т.п.).
+    Повтор того же fingerprint в Telegram не шлём (журнал отдельно).
+    """
     if candle_day is None:
         return False
     today = today or moscow_today()
     return candle_day == today or candle_day == previous_trading_day(today)
+
+
+def disclosure_fresh(published_at: str | None, today: date | None = None) -> bool:
+    """Раскрытие эмитента: дата публикации — сегодня по Москве."""
+    day = parse_day(published_at)
+    if day is None:
+        return False
+    today = today or moscow_today()
+    return day == today
 
 
 def _in_last_days(day: date | None, today: date, days: int = 7) -> bool:
@@ -52,10 +65,11 @@ def bond_event_fresh(
     today: date | None = None,
     unseen: bool = False,
 ) -> bool:
-    """Свежий выпуск: дата в последние 7 дней, либо новый отпечаток.
+    """Облигация/эмитент: свежий факт, не календарь выплат на годы вперёд.
 
-    График выплаты далеко впереди (например 2027) без недавней даты
-    дефолта или реального исполнения в ленту не попадает.
+    Проходит недавняя (до 7 дней) default_date / real_pay_date или pay_date.
+    Будущий купон без свежего default/real — не новость.
+    Старый архив только из‑за «нового» fingerprint не поднимаем.
     """
     today = today or moscow_today()
     pay = parse_day(pay_date)
@@ -69,4 +83,6 @@ def bond_event_fresh(
         return False
     if _in_last_days(pay, today):
         return True
-    return bool(unseen and not future_schedule and pay is not None and pay <= today)
+    # unseen без свежей даты = архив, не алерт
+    del unseen
+    return False

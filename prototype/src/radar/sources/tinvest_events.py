@@ -8,6 +8,8 @@ from ..tinvest import BondEvent, market_client
 
 def _event_text(hit_name: str, ev: BondEvent) -> str:
     lines = [
+        "Источник: статус выплаты / событие выпуска в API T-Invest (GetBondEvents). "
+        "Это не текст сообщения центра раскрытия e-disclosure.",
         f"Эмитент/выпуск: {hit_name}",
         f"Тип события API: {ev.event_type}",
         f"Признак исполнения: {ev.execution or 'не указан'}",
@@ -55,6 +57,7 @@ def events_to_messages(hit_name: str, events: list[BondEvent],
             source_url=f"{source_prefix}/{ev.instrument_id}/{i}",
             text=text,
             index=len(out),
+            source_kind="api",
         ))
     return out
 

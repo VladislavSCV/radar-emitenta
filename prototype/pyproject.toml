@@ -3,7 +3,7 @@ name = "radar-emitenta"
 version = "0.1.0"
 description = "Прототип «Радар эмитента»: извлечение события, проверка цитаты, карточка."
 requires-python = ">=3.11"
-dependencies = ["psycopg[binary]>=3.2"]
+dependencies = ["psycopg[binary]>=3.2", "pywebpush>=2.0"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]

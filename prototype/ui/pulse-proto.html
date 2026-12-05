@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Прототип · Пульс ваших бумаг</title>
+<meta name="theme-color" content="#0d0f13">
+<link rel="stylesheet" href="fonts/manrope.css">
+<style>
+:root{
+  --bg:#0d0f13;--card:#16181e;--ink:#eef0f5;--mute:#98a0ad;--line:#262a32;
+  --link:#5aa9ff;--acc:#ffdd2d;--red:#ff5567;--yel:#e0a800;
+  --soft:#1c1f27;--ok:#34d17d;--radius:18px;--shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;
+  background:radial-gradient(1200px 600px at 50% -10%, #1a1d25 0%, var(--bg) 55%) fixed, var(--bg);
+  color:var(--ink);
+  font:15px/1.45 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+
+.topbar{
+  position:sticky;top:0;z-index:40;height:58px;
+  background:#0b0d11;border-bottom:1px solid var(--line);
+  padding:0 16px;display:flex;align-items:center;justify-content:space-between;
+}
+.brand{font-weight:800;letter-spacing:-.02em;font-size:16px;display:flex;align-items:center;gap:8px}
+.brand .mk{width:9px;height:9px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc)}
+.gear{
+  width:38px;height:38px;border-radius:11px;border:1px solid var(--line);
+  background:var(--soft);display:grid;place-items:center;color:var(--mute);
+}
+.gear:hover{color:var(--ink);border-color:#343a45}
+
+.wrap{max-width:460px;margin:0 auto;padding:18px 14px 40px}
+
+/* ===== Панель ===== */
+.panel{
+  background:linear-gradient(180deg,#181b22 0%,var(--card) 100%);
+  border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:0 14px 44px rgba(0,0,0,.45);overflow:hidden;
+}
+.panel-head{
+  width:100%;border:0;background:none;text-align:left;
+  padding:18px 18px 14px;display:flex;align-items:center;gap:12px;
+}
+.ph-left{flex:1;min-width:0}
+.ph-title{font-size:17px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:9px}
+.ph-title .pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 rgba(255,221,45,.5);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,221,45,.45)}70%{box-shadow:0 0 0 9px rgba(255,221,45,0)}100%{box-shadow:0 0 0 0 rgba(255,221,45,0)}}
+.ph-sub{font-size:12px;color:var(--mute);margin-top:3px}
+.ph-chev{color:var(--mute);transition:transform .28s ease;flex:none}
+.panel.collapsed .ph-chev{transform:rotate(-90deg)}
+
+.panel-body{
+  display:grid;grid-template-rows:1fr;transition:grid-template-rows .3s ease,opacity .25s ease;
+}
+.panel.collapsed .panel-body{grid-template-rows:0fr;opacity:0}
+.pb-inner{overflow:hidden}
+
+/* Переключатель периода */
+.seg{
+  display:flex;gap:4px;margin:0 18px 12px;padding:4px;
+  background:var(--soft);border-radius:12px;
+}
+.seg button{
+  flex:1;border:0;background:transparent;color:var(--mute);
+  padding:8px 0;border-radius:9px;font-size:13px;font-weight:600;
+  transition:background .18s,color .18s;
+}
+.seg button.on{background:#2a2f3a;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.4)}
+
+/* Список */
+.list{padding:0 8px 6px}
+.row{border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.pr-main{
+  width:100%;border:0;background:none;text-align:left;
+  display:grid;grid-template-columns:minmax(0,1fr) 74px auto;gap:12px;
+  align-items:center;padding:13px 10px;
+}
+.pr-main:hover{background:rgba(255,255,255,.025);border-radius:10px}
+.pr-id{min-width:0}
+.pr-name{font-size:14.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr-meta{font-size:12px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr-spark{display:flex;justify-content:center;align-items:center}
+.pr-chg{font-size:15px;font-weight:800;letter-spacing:-.01em;text-align:right;min-width:66px;font-variant-numeric:tabular-nums}
+.pr-chg.down{color:var(--red)}
+.pr-chg.up{color:var(--ok)}
+.pr-chg.flat{color:var(--mute)}
+.row.open .pr-main{background:rgba(255,255,255,.03);border-radius:10px}
+
+/* Раскрытие строки */
+.pr-detail{
+  display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease;
+}
+.row.open .pr-detail{grid-template-rows:1fr}
+.pr-detail-inner{overflow:hidden}
+.detail{
+  margin:2px 10px 12px;padding:13px 14px;border-radius:12px;
+  background:var(--soft);border:1px solid var(--line);
+}
+.d-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.d-move{font-size:13px;color:var(--mute)}
+.d-move b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.d-arrow{color:var(--mute);margin:0 6px}
+.d-range{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.d-cell{background:#14161c;border-radius:9px;padding:8px 10px}
+.d-cell .k{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.d-cell .v{font-size:14px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums}
+.d-src{font-size:11px;color:var(--mute);margin-top:10px}
+.d-cta{
+  display:inline-flex;align-items:center;gap:6px;margin-top:11px;
+  border:1px solid var(--line);background:#181b22;color:var(--link);
+  padding:8px 12px;border-radius:10px;font-size:13px;font-weight:600;
+}
+.d-cta:hover{border-color:#3a4250}
+
+.panel-foot{
+  padding:12px 18px 15px;font-size:11.5px;color:var(--mute);line-height:1.4;
+  border-top:1px solid var(--line);margin-top:4px;
+}
+.lead{font-size:13px;color:var(--mute);padding:0 4px;margin:0 0 14px;line-height:1.45}
+.lead b{color:var(--ink);font-weight:700}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><span class="mk"></span>Радар эмитента</div>
+  <button class="gear" id="gear" title="Настройки" aria-label="Настройки">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <circle cx="12" cy="12" r="3.2"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </svg>
+  </button>
+</div>
+
+<div class="wrap">
+  <p class="lead">Как в последнее время двигались <b>ваши бумаги из избранного</b> — только проценты, без прогнозов.</p>
+
+  <section class="panel" id="panel">
+    <button class="panel-head" id="panelHead" aria-expanded="true" aria-controls="panelBody">
+      <div class="ph-left">
+        <div class="ph-title"><span class="pulse-dot"></span>Движение ваших бумаг</div>
+        <div class="ph-sub" id="phSub">по данным MOEX ISS</div>
+      </div>
+      <span class="ph-chev" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg>
+      </span>
+    </button>
+
+    <div class="panel-body" id="panelBody">
+      <div class="pb-inner">
+        <div class="seg" id="seg" role="tablist">
+          <button data-back="1" class="on" role="tab">1 день</button>
+          <button data-back="5" role="tab">1 неделя</button>
+          <button data-back="21" role="tab">1 месяц</button>
+        </div>
+        <div class="list" id="list"></div>
+        <div class="panel-foot" id="foot">Только факт движения цены. Не прогноз и не рекомендация.</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const fmt = (v) => {
+  if (v === null || v === undefined || isNaN(v)) return '—';
+  const s = Math.abs(v).toFixed(2).replace('.', ',');
+  return (v > 0 ? '+' : v < 0 ? '−' : '') + s + '%';
+};
+const num = (v) => (v === null || v === undefined) ? '—' : v.toFixed(2).replace('.', ',');
+const cls = (v) => (v > 0.001 ? 'up' : v < -0.001 ? 'down' : 'flat');
+
+function sparkSVG(values, trend, w = 74, h = 28) {
+  if (!values || values.length < 2) return '';
+  const min = Math.min(...values), max = Math.max(...values);
+  const span = (max - min) || 1;
+  const pad = 3;
+  const x = (i) => pad + i * (w - pad * 2) / (values.length - 1);
+  const y = (v) => pad + (1 - (v - min) / span) * (h - pad * 2);
+  let d = '';
+  values.forEach((v, i) => { d += (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1) + ' '; });
+  const color = trend === 'up' ? '#34d17d' : trend === 'down' ? '#ff5567' : '#98a0ad';
+  const area = d + `L${x(values.length - 1).toFixed(1)} ${h - pad} L${x(0).toFixed(1)} ${h - pad} Z`;
+  const gid = 'g' + Math.random().toString(36).slice(2, 8);
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none">
+    <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${color}" stop-opacity=".28"/>
+      <stop offset="1" stop-color="${color}" stop-opacity="0"/>
+    </linearGradient></defs>
+    <path d="${area}" fill="url(#${gid})"/>
+    <path d="${d}" stroke="${color}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>`;
+}
+
+let DATA = null;
+let BACK = 1;
+
+function changeFor(bond, back) {
+  if (back === 1) return bond.change_1d;
+  if (back === 5) return bond.change_1w;
+  return bond.change_1m;
+}
+function windowOf(bond, back) {
+  const s = bond.spark || [];
+  const n = Math.min(s.length, back + 1);
+  return s.slice(s.length - n);
+}
+
+function render() {
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  (DATA.bonds || []).forEach((b, i) => {
+    const chg = changeFor(b, BACK);
+    const c = cls(chg);
+    const win = windowOf(b, BACK);
+    const before = win.length ? win[0] : null;
+    const after = win.length ? win[win.length - 1] : null;
+    const lo = win.length ? Math.min(...win) : null;
+    const hi = win.length ? Math.max(...win) : null;
+
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = `
+      <button class="pr-main" aria-expanded="false">
+        <div class="pr-id">
+          <div class="pr-name">${b.name}</div>
+          <div class="pr-meta">${b.ticker} · ${num(b.last_pct_of_face)}% ном.</div>
+        </div>
+        <div class="pr-spark">${sparkSVG(b.spark, c)}</div>
+        <div class="pr-chg ${c}">${fmt(chg)}</div>
+      </button>
+      <div class="pr-detail"><div class="pr-detail-inner"><div class="detail">
+        <div class="d-top">
+          <div class="d-move">За период: <b>${num(before)}</b><span class="d-arrow">→</span><b>${num(after)}</b> % ном.</div>
+        </div>
+        <div class="d-range">
+          <div class="d-cell"><div class="k">Минимум</div><div class="v">${num(lo)}</div></div>
+          <div class="d-cell"><div class="k">Максимум</div><div class="v">${num(hi)}</div></div>
+        </div>
+        <div class="d-src">Цена закрытия (close), % от номинала · MOEX ISS · на ${DATA.as_of}</div>
+        <button class="d-cta">Открыть сигналы по бумаге
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div></div></div>
+    `;
+    // toggle expand
+    const main = row.querySelector('.pr-main');
+    main.addEventListener('click', () => {
+      const open = row.classList.toggle('open');
+      main.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        list.querySelectorAll('.row.open').forEach(r => { if (r !== row) { r.classList.remove('open'); r.querySelector('.pr-main').setAttribute('aria-expanded','false'); }});
+      }
+    });
+    list.appendChild(row);
+  });
+}
+
+function paintSub() {
+  const sub = document.getElementById('phSub');
+  if (DATA) sub.textContent = `по данным MOEX ISS · на ${DATA.as_of}`;
+}
+
+async function load() {
+  const r = await fetch('favorites_pulse.json', { cache: 'no-store' });
+  DATA = await r.json();
+  paintSub();
+  const n = (DATA.bonds || []).length;
+  if (document.getElementById('foot') && DATA.note) {
+    document.getElementById('foot').textContent = DATA.note;
+  }
+  render();
+}
+
+// период
+document.getElementById('seg').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-back]');
+  if (!btn) return;
+  BACK = parseInt(btn.dataset.back, 10);
+  document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b === btn));
+  render();
+});
+
+// сворачивание всей панели
+document.getElementById('panelHead').addEventListener('click', () => {
+  const p = document.getElementById('panel');
+  const collapsed = p.classList.toggle('collapsed');
+  document.getElementById('panelHead').setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+});
+
+// заглушка настроек для прототипа
+document.getElementById('gear').addEventListener('click', () => {
+  alert('Настройки: сюда переедет «Включить Web Push» и «Тестовый push» (в прототипе панели ещё не собран).');
+});
+
+load();
+</script>
+</body>
+</html>

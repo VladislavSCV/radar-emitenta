@@ -288,6 +288,14 @@ class Store:
         row = self._exec("SELECT * FROM runs ORDER BY id DESC LIMIT 1").fetchone()
         return self._row(row)
 
+    def last_finished_run(self) -> dict[str, Any] | None:
+        """Последний завершённый прогон (outcome и detail заполнены)."""
+        row = self._exec(
+            "SELECT * FROM runs WHERE outcome IS NOT NULL AND detail IS NOT NULL AND detail <> '' "
+            "ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+        return self._row(row)
+
     def recent_signals(self, limit: int = 20) -> list[dict[str, Any]]:
         rows = self._exec(
             """
@@ -317,9 +325,7 @@ class Store:
 
     def counts(self) -> dict[str, int]:
         out = {}
-        for table in ("runs", "checks", "signals", "comments"):
-            if table not in _TABLES:
-                continue
+        for table in ("runs", "checks", "signals", "comments", "notices"):
             row = self._exec(f"SELECT COUNT(*) AS n FROM {table}").fetchone()
             out[table] = int(self._row(row)["n"])
         return out

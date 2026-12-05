@@ -35,10 +35,11 @@ services:
     build:
       context: ..
       dockerfile: deploy/Dockerfile
-    command: ["python", "run.py", "watch", "--interval", "60"]
+    command: ["python", "-u", "run.py", "watch", "--interval", "60"]
     env_file:
       - ../.env
     environment:
+      PYTHONUNBUFFERED: "1"
       DATABASE_URL: postgresql://radar:${RADAR_DB_PASSWORD}@db:5432/radar
       PUBLIC_BASE_URL: https://t-invest-radar.duckdns.org
     volumes:

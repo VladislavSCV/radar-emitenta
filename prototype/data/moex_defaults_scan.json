@@ -1,0 +1,293 @@
+{
+  "scan": "MOEX ISS HASDEFAULT / HASTECHNICALDEFAULT",
+  "date": "2026-12-03",
+  "universe_corp_bonds": 3469,
+  "sampled": 200,
+  "sampling": "равномерная выборка по всей вселенной (не первые N)",
+  "fetched": 194,
+  "errors": 0,
+  "defaults_found": 35,
+  "defaults": [
+    {
+      "secid": "RU000A0JXGV0",
+      "name": "ПЕРЕСВ С01",
+      "isin": "RU000A0JXGV0",
+      "has_default": true,
+      "has_tech_default": true,
+      "matdate": "2032-02-14"
+    },
+    {
+      "secid": "RU000A0NR888",
+      "name": "СберСIB551",
+      "isin": "RU000A0NR888",
+      "has_default": false,
+      "has_tech_default": true,
+      "matdate": "2030-10-03"
+    },
+    {
+      "secid": "RU000A1055Y4",
+      "name": "ПочтаР2P04",
+      "isin": "RU000A1055Y4",
+      "has_default": false,
+      "has_tech_default": true,
+      "matdate": "2032-08-25"
+    },
+    {
+      "secid": "RU000A107PW1",
+      "name": "БДеньг-2P5",
+      "isin": "RU000A107PW1",
+      "has_default": false,
+      "has_tech_default": true,
+      "matdate": "2027-07-14"
+    },
+    {
+      "secid": "RU000A107ZY6",
+      "name": "СберСIB787",
+      "isin": "RU000A107ZY6",
+      "has_default": false,
+      "has_tech_default": true,
+      "matdate": "2028-01-19"
+    },
+    {
+      "secid": "RU000A109H37",
+      "name": "СбКИБ1P10",
+      "isin": "RU000A109H37",
+      "has_default": false,
+      "has_tech_default": true,
+      "matdate": "2027-12-06"
+    },
+    {
+      "secid": "RU000A109V47",
+      "name": "СберСIB946",
+      "isin": "RU000A109V47",
+      "has_default": false,
+      "has_tech_default": true,
+      "matdate": "2033-06-28"
+    },
+    {
+      "secid": "RU000A10AJW3",
+      "name": "СбКИБ1P39",
+      "isin": "RU000A10AJW3",
+      "has_default": false,
+      "has_tech_default": true,
+      "matdate": "2028-06-06"
+    },
+    {
+      "secid": "RU000A10AKP5",
+      "name": "СбКИБ1P66",
+      "isin": "RU000A10AKP5",
+      "has_default": false,
+      "has_tech_default": true,
+      "matdate": "2027-09-29"
+    },
+    {
+      "secid": "RU000A10ALU3",
+      "name": "СбКИБ1P104",
+      "isin": "RU000A10ALU3",
+      "has_default": false,
+      "has_tech_default": true,
+      "matdate": "2028-07-10"
+    },
+    {
+      "secid": "RU000A10AMD7",
+      "name": "СбКИБ1P123",
+      "isin": "RU000A10AMD7",
+      "has_default": false,
+      "has_tech_default": true,
+      "matdate": "2028-11-17"
+    },
+    {
+      "secid": "RU000A10AVL1",
+      "name": "СберСIB983",
+      "isin": "RU000A10AVL1",
+      "has_default": false,
+      "has_tech_default": true,
+      "matdate": "2028-11-15"
+    },
+    {
+      "secid": "RU000A10BKN8",
+      "name": "СбКИБ1P125",
+      "isin": "RU000A10BKN8",
+      "has_default": false,
+      "has_tech_default": true,
+      "matdate": "2027-10-07"
+    },
+    {
+      "secid": "RU000A10BX87",
+      "name": "СбКИБ1P163",
+      "isin": "RU000A10BX87",
+      "has_default": false,
+      "has_tech_default": true,
+      "matdate": "2029-01-17"
+    },
+    {
+      "secid": "RU000A10C9A2",
+      "name": "СбКИБ1P199",
+      "isin": "RU000A10C9A2",
+      "has_default": false,
+      "has_tech_default": true,
+      "matdate": "2028-02-24"
+    },
+    {
+      "secid": "RU000A10CXT6",
+      "name": "СбКИБ1P344",
+      "isin": "RU000A10CXT6",
+      "has_default": false,
+      "has_tech_default": true,
+      "matdate": "2027-09-23"
+    },
+    {
+      "secid": "RU000A10CZE3",
+      "name": "СбКИБ1P251",
+      "isin": "RU000A10CZE3",
+      "has_default": false,
+      "has_tech_default": true,
+      "matdate": "2029-02-19"
+    },
+    {
+      "secid": "RU000A10CZX3",
+      "name": "СбКИБ1P268",
+      "isin": "RU000A10CZX3",
+      "has_default": false,
+      "has_tech_default": true,
+      "matdate": "2029-05-28"
+    },
+    {
+      "secid": "RU000A10D0R4",
+      "name": "СбКИБ1P296",
+      "isin": "RU000A10D0R4",
+      "has_default": false,
+      "has_tech_default": true,
+      "matdate": "2029-09-27"
+    },
+    {
+      "secid": "RU000A10D8B1",
+      "name": "СбКИБ1P393",
+      "isin": "RU000A10D8B1",
+      "has_default": false,
+      "has_tech_default": true,
+      "matdate": "2026-12-29"
+    },
+    {
+      "secid": "RU000A10D988",
+      "name": "СбКИБ1P424",
+      "isin": "RU000A10D988",
+      "has_default": false,
+      "has_tech_default": true,
+      "matdate": "2027-01-27"
+    },
+    {
+      "secid": "RU000A10DBH5",
+      "name": "ВОСТКОЙЛ-1",
+      "isin": "RU000A10DBH5",
+      "has_default": false,
+      "has_tech_default": true,
+      "matdate": "2028-10-14"
+    },
+    {
+      "secid": "RU000A10DCM3",
+      "name": "СамолетP21",
+      "isin": "RU000A10DCM3",
+      "has_default": false,
+      "has_tech_default": true,
+      "matdate": "2028-12-15"
+    },
+    {
+      "secid": "RU000A10EZ74",
+      "name": "СбКИБ1P537",
+      "isin": "RU000A10EZ74",
+      "has_default": false,
+      "has_tech_default": true,
+      "matdate": "2029-09-25"
+    },
+    {
+      "secid": "RU000A10EZT7",
+      "name": "СбКИБ1P557",
+      "isin": "RU000A10EZT7",
+      "has_default": false,
+      "has_tech_default": true,
+      "matdate": "2027-11-05"
+    },
+    {
+      "secid": "RU000A10F2C0",
+      "name": "СбКИБ1P639",
+      "isin": "RU000A10F2C0",
+      "has_default": false,
+      "has_tech_default": true,
+      "matdate": "2027-09-06"
+    },
+    {
+      "secid": "RU000A10FC96",
+      "name": "БорецК1Р07",
+      "isin": "RU000A10FC96",
+      "has_default": false,
+      "has_tech_default": true,
+      "matdate": "2029-05-23"
+    },
+    {
+      "secid": "RU000A10G296",
+      "name": "СбКИБ1P670",
+      "isin": "RU000A10G296",
+      "has_default": false,
+      "has_tech_default": true,
+      "matdate": "2030-01-28"
+    },
+    {
+      "secid": "RU000A10GA30",
+      "name": "СбКИБ1P759",
+      "isin": "RU000A10GA30",
+      "has_default": false,
+      "has_tech_default": true,
+      "matdate": "2032-10-22"
+    },
+    {
+      "secid": "RU000A10CA91",
+      "name": "СбКИБ1P240",
+      "isin": "RU000A10CA91",
+      "has_default": false,
+      "has_tech_default": true,
+      "matdate": "2028-08-21"
+    },
+    {
+      "secid": "RU000A0ZZWQ8",
+      "name": "КВС об. 01",
+      "isin": "RU000A0ZZWQ8",
+      "has_default": true,
+      "has_tech_default": false,
+      "matdate": "2033-12-02"
+    },
+    {
+      "secid": "RU000A107UB5",
+      "name": "МГКЛ 1P5",
+      "isin": "RU000A107UB5",
+      "has_default": true,
+      "has_tech_default": true,
+      "matdate": "2029-02-20"
+    },
+    {
+      "secid": "RU000A109KG1",
+      "name": "НэппиБО01",
+      "isin": "RU000A109KG1",
+      "has_default": true,
+      "has_tech_default": true,
+      "matdate": "2027-09-04"
+    },
+    {
+      "secid": "RU000A10B5M6",
+      "name": "Агродом02",
+      "isin": "RU000A10B5M6",
+      "has_default": true,
+      "has_tech_default": true,
+      "matdate": "2027-03-16"
+    },
+    {
+      "secid": "RU000A10CAQ0",
+      "name": "АЛЬФАДОНБ1",
+      "isin": "RU000A10CAQ0",
+      "has_default": true,
+      "has_tech_default": true,
+      "matdate": "2030-07-12"
+    }
+  ],
+  "note": "Флаг дефолта MOEX — по текущим выпускам; дефолтные бумаги часто снимаются с торгов, поэтому 0 в выборке — валидный результат. Полный скан: --limit 0 (кэш ускоряет повторы)."
+}

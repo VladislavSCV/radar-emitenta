@@ -14,7 +14,7 @@ QR_LEARN_PATH = ROOT / "docs" / "qr_learn.png"
 
 def main(url: str) -> int:
     ui = ROOT / "ui"
-    needed = ("index.html", "cards.json", "learn.html")
+    needed = ("index.html", "cards.json", "learn.html", "favorites_list.json", "favorites_pulse.json")
     optional = ("build_meta.json",)
     for name in needed:
         if not (ui / name).exists():
@@ -43,12 +43,18 @@ def main(url: str) -> int:
             build_meta = json.loads(bm.read_text(encoding="utf-8"))
         except json.JSONDecodeError:
             build_meta = {}
+    _psrc = build_meta.get("position_source")
+    _pos_note = {
+        "mcp": "Позиции и избранное — снимок MCP (реальный счёт; REST только если MCP не ответил).",
+        "rest": "Позиции и избранное — снимок REST-портфеля.",
+        "demo": "Позиции и избранное — демо-пример портфеля (не реальный счёт).",
+    }.get(_psrc, "Позиции и избранное не подключены.")
     meta = {
         "url": base + "/",
         "learn": learn_url,
         "demo_guided": base + "/index.html?demo=1",
         "title": "Радар эмитента — демо для жюри",
-        "note": "Статика без токена. Позиции и избранное — снимок MCP (REST только если MCP не ответил). События — снимок REST GetBondEvents. Пуш и тред — макет. Не ИИР.",
+        "note": "Статика без токена. " + _pos_note + " События — снимок источника событий. Пуш и тред — макет. Не ИИР.",
         "mcp_in_demo_path": bool(build_meta.get("mcp_in_demo_path")),
         "position_source": build_meta.get("position_source"),
         "build": {

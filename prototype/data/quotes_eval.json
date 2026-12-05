@@ -1,0 +1,52 @@
+{
+  "n": 3,
+  "verified": 3,
+  "rejected_n": 0,
+  "quote_rate": 1.0,
+  "quote_rate_pct": 100.0,
+  "precision": 1.0,
+  "rejected": [],
+  "by_evidence": {
+    "disclosure_message": {
+      "n": 2,
+      "verified": 2,
+      "quote_rate": 1.0,
+      "quote_rate_pct": 100.0
+    },
+    "real_document": {
+      "n": 1,
+      "verified": 1,
+      "quote_rate": 1.0,
+      "quote_rate_pct": 100.0
+    }
+  },
+  "scopes": {
+    "channel_disclosure": {
+      "n": 2,
+      "verified": 2,
+      "quote_rate": 1.0,
+      "quote_rate_pct": 100.0,
+      "label": "живой канал раскрытий (disclosure.ru)"
+    },
+    "real_document": {
+      "n": 1,
+      "verified": 1,
+      "quote_rate": 1.0,
+      "quote_rate_pct": 100.0,
+      "label": "реальные документы/СМИ (вкл. Ведомости)"
+    },
+    "all_reals": {
+      "n": 3,
+      "verified": 3,
+      "quote_rate": 1.0,
+      "quote_rate_pct": 100.0,
+      "label": "все реальные загруженные документы"
+    }
+  },
+  "note": "Верхние n/quote_rate — по ВСЕМ реальным записям; scopes.channel_disclosure — только живой канал раскрытий (disclosure.ru), scopes.real_document — реальные документы/СМИ (вкл. Ведомости). Синтетика/демо сюда не входят.",
+  "sources": [
+    "/home/vs/SCIENCE/Business/tb/prototype/ui/cards_disclosure.json",
+    "/home/vs/SCIENCE/Business/tb/prototype/ui/cards_real.json"
+  ],
+  "out": "/home/vs/SCIENCE/Business/tb/prototype/data/quotes_eval.json"
+}

@@ -7,6 +7,7 @@ const { applyTheme } = require("/mnt/c/Users/vs/.claude/skills/synced/0a35dc82-6
 
 const OUT = "/home/vs/SCIENCE/Business/tb/prototype/docs/radar_emitenta_demo.pptx";
 const QR = "/home/vs/SCIENCE/Business/tb/prototype/docs/qr_learn.png";
+const PUSH_IMG = "/home/vs/SCIENCE/Business/tb/prototype/docs/push_screenshot_2026-12-04.jpg";
 const LEARN = "https://t-invest-radar.duckdns.org/learn.html";
 const DEMO = "https://t-invest-radar.duckdns.org/";
 
@@ -33,7 +34,7 @@ const THEME = {
 const pres = new pptxgenjs();
 pres.layout = "LAYOUT_16x9";
 pres.author = "Радар эмитента";
-pres.title = "Радар эмитента — черновик к чеку 3.12";
+pres.title = "Радар эмитента — к защите 4–5.12";
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
 
 const C = pres.SchemeColor;
@@ -59,11 +60,15 @@ function addNotes(slide, text) {
     x: 0.6, y: 2.7, w: 8.8, h: 0.6,
     fontSize: 20, color: C.accent1, margin: 0, isTextBox: true,
   });
-  s.addText("Инвест. Премаркет · черновик к чеку 3.12", {
+  s.addText("Инвест. Премаркет · к защите 4–5.12", {
     x: 0.6, y: 4.7, w: 8.8, h: 0.35,
     fontSize: 14, color: C.text2, margin: 0, isTextBox: true,
   });
-  addNotes(s, "Одна фраза: Радар пишет первым по твоим облигациям и бумагам из Избранного.");
+  s.addText("92,1% рынка хотят это в приложении брокера (АВО, n=708)  ·  счётчики раздельно: 4 живых · 23 публичных (3 кейса потерь) · пилот 5 из 8", {
+    x: 0.6, y: 3.7, w: 8.8, h: 0.7,
+    fontSize: 13, color: C.text2, margin: 0, isTextBox: true,
+  });
+  addNotes(s, "Одна фраза: Радар пишет первым по твоим облигациям и бумагам из Избранного. Три счётчика кастдева — раздельно, не сумма.");
 }
 
 // 2 Scene
@@ -134,6 +139,27 @@ function addNotes(slide, text) {
   addNotes(s, "Сейчас — зачем. QR — как это чувствуется. Live — по просьбе.");
 }
 
+// 4b Push screenshot (пример вида)
+{
+  const s = pres.addSlide({ masterName: "DARK" });
+  s.addText("Сигнал на телефоне", {
+    x: 0.6, y: 0.4, w: 9, h: 0.4, fontSize: 14, color: C.accent1, margin: 0, isTextBox: true,
+  });
+  s.addText("Пуш приходит по твоим бумагам\nи только с проверенной цитатой", {
+    x: 0.6, y: 1.1, w: 5.6, h: 1.3, fontSize: 24, bold: true, color: C.text1, margin: 0, isTextBox: true,
+  });
+  s.addText("Они говорят, что произошло.\nМы — что это значит для ваших бумаг.", {
+    x: 0.6, y: 2.6, w: 5.6, h: 0.9, fontSize: 16, color: C.text2, margin: 0, isTextBox: true,
+  });
+  s.addText("Пример вида уведомления: системное оформление задаёт ОС. Установка PWA улучшает вид, но не делает его «нашим».", {
+    x: 0.6, y: 3.9, w: 5.6, h: 1.0, fontSize: 12, color: C.text2, margin: 0, isTextBox: true,
+  });
+  if (fs.existsSync(PUSH_IMG)) {
+    s.addImage({ path: PUSH_IMG, x: 7.0, y: 0.65, w: 1.93, h: 4.3 });
+  }
+  addNotes(s, "Скрин — пример вида push (вид задаёт ОС). Пуш по избранному: 3 за, 1 против.");
+}
+
 // 5 Important = rules
 {
   const s = pres.addSlide({ masterName: "DARK" });
@@ -201,8 +227,8 @@ function addNotes(slide, text) {
   });
   const points = [
     "Портфель и избранное — MCP; позиций по облигациям 0 — долю не рисуем",
-    "Прогон раз в минуту: облигации + акции + валюты из Избранного",
-    "Кастдев n=4: пуш по избранному — 3 за, 1 против",
+    "Watch 60 с: GetBondEvents + price alerts + Cbonds demo (не ЦРКИ)",
+    "Пуш по избранному: 3 за, 1 против (4 живых интервью)",
     "Цитата #1: узнал о дефолте слишком поздно",
     "Цитата #2: в Пульсе видно, что случилось; здесь — что делать",
   ];
@@ -224,11 +250,11 @@ function addNotes(slide, text) {
   const cols = [
     {
       t: "Работает",
-      items: "Цитата проверяется кодом\nMCP избранное\nМинутный прогон\nTelegram → карточка\n/demo для показа",
+      items: "Цитата проверяется кодом\nMCP избранное\nGetBondEvents + price\nWatch 60 с → сайт\nTelegram deep link /demo",
     },
     {
       t: "Ограничения",
-      items: "Пуш банка — макет\nПозиций облигаций нет\nТекст раскрытия пока руками\nСервер РФ → Telegram недоступен",
+      items: "Пуш банка — макет\nПозиций облигаций 0\nЦРКИ автоматом нет\nCbonds = demo-база\nVPS РФ → TG недоступен",
     },
     {
       t: "Ask",

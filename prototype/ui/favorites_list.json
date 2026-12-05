@@ -1,0 +1,512 @@
+{
+  "source": "MCP invest_get_favorite_instruments",
+  "synced": true,
+  "total": 56,
+  "bonds_n": 3,
+  "items": [
+    {
+      "name": "АбрауДюрсо",
+      "ticker": "ABRD",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/ABRD/"
+    },
+    {
+      "name": "АФК Система",
+      "ticker": "AFKS",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/AFKS/"
+    },
+    {
+      "name": "Ашинский метзавод",
+      "ticker": "AMEZ",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/AMEZ/"
+    },
+    {
+      "name": "Аэрофлот",
+      "ticker": "AFLT",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/AFLT/"
+    },
+    {
+      "name": "Банк ВТБ",
+      "ticker": "VTBR",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/VTBR/"
+    },
+    {
+      "name": "ВК",
+      "ticker": "VKCO",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/VKCO/"
+    },
+    {
+      "name": "Газпром",
+      "ticker": "GAZP",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/GAZP/"
+    },
+    {
+      "name": "Группа Позитив",
+      "ticker": "POSI",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/POSI/"
+    },
+    {
+      "name": "ДВМП",
+      "ticker": "FESH",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/FESH/"
+    },
+    {
+      "name": "ДЭК",
+      "ticker": "DVEC",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/DVEC/"
+    },
+    {
+      "name": "ЕвроТранс",
+      "ticker": "EUTR",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/EUTR/"
+    },
+    {
+      "name": "ИНАРКТИКА",
+      "ticker": "AQUA",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/AQUA/"
+    },
+    {
+      "name": "Интер РАО",
+      "ticker": "IRAO",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/IRAO/"
+    },
+    {
+      "name": "Китайский юань",
+      "ticker": "CNYRUB",
+      "type": "INSTRUMENT_TYPE_CURRENCY",
+      "type_label": "Валюта",
+      "isin": "",
+      "class_code": "EES_CETS",
+      "url": "https://www.tbank.ru/invest/currencies/CNYRUB/"
+    },
+    {
+      "name": "Красный Октябрь",
+      "ticker": "KROT",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/KROT/"
+    },
+    {
+      "name": "ЛУКОЙЛ",
+      "ticker": "LKOH",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/LKOH/"
+    },
+    {
+      "name": "Магнит",
+      "ticker": "MGNT",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/MGNT/"
+    },
+    {
+      "name": "Магнитогорский металлургический комбинат",
+      "ticker": "MAGN",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/MAGN/"
+    },
+    {
+      "name": "Мать и дитя",
+      "ticker": "MDMG",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/MDMG/"
+    },
+    {
+      "name": "МГКЛ",
+      "ticker": "MGKL",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/MGKL/"
+    },
+    {
+      "name": "Монополия 001P-06",
+      "ticker": "RU000A10C5Z7",
+      "type": "INSTRUMENT_TYPE_BOND",
+      "type_label": "Облигация",
+      "isin": "RU000A10C5Z7",
+      "class_code": "TQRD",
+      "url": "https://www.tbank.ru/invest/bonds/RU000A10C5Z7/"
+    },
+    {
+      "name": "МТС",
+      "ticker": "MTSS",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/MTSS/"
+    },
+    {
+      "name": "ОФЗ 26238",
+      "ticker": "SU26238RMFS4",
+      "type": "INSTRUMENT_TYPE_BOND",
+      "type_label": "Облигация",
+      "isin": "RU000A1038V6",
+      "class_code": "TQOB",
+      "url": "https://www.tbank.ru/invest/bonds/RU000A1038V6/"
+    },
+    {
+      "name": "ОФЗ 26243",
+      "ticker": "SU26243RMFS4",
+      "type": "INSTRUMENT_TYPE_BOND",
+      "type_label": "Облигация",
+      "isin": "RU000A106E90",
+      "class_code": "TQOB",
+      "url": "https://www.tbank.ru/invest/bonds/RU000A106E90/"
+    },
+    {
+      "name": "Пассивный доход",
+      "ticker": "TPAY",
+      "type": "INSTRUMENT_TYPE_ETF",
+      "type_label": "Фонд",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/etfs/TPAY/"
+    },
+    {
+      "name": "Первая – Фонд Государственные облигации",
+      "ticker": "SBGB",
+      "type": "INSTRUMENT_TYPE_ETF",
+      "type_label": "Фонд",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/etfs/SBGB/"
+    },
+    {
+      "name": "Пермэнергосбыт - акции привилегированные",
+      "ticker": "PMSBP",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/PMSBP/"
+    },
+    {
+      "name": "Полюс",
+      "ticker": "PLZL",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/PLZL/"
+    },
+    {
+      "name": "Ренессанс Страхование",
+      "ticker": "RENI",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/RENI/"
+    },
+    {
+      "name": "Роснефть",
+      "ticker": "ROSN",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/ROSN/"
+    },
+    {
+      "name": "Россети Волга",
+      "ticker": "MRKV",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/MRKV/"
+    },
+    {
+      "name": "Россети Северо-Запад",
+      "ticker": "MRKZ",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/MRKZ/"
+    },
+    {
+      "name": "Российские облигации",
+      "ticker": "TBRU@",
+      "type": "INSTRUMENT_TYPE_ETF",
+      "type_label": "Фонд",
+      "isin": "",
+      "class_code": "SPBRU",
+      "url": "https://www.tbank.ru/invest/etfs/TBRU@/"
+    },
+    {
+      "name": "Ростелеком",
+      "ticker": "RTKM",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/RTKM/"
+    },
+    {
+      "name": "Ростелеком - Привилегированные акции",
+      "ticker": "RTKMP",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/RTKMP/"
+    },
+    {
+      "name": "РусГидро",
+      "ticker": "HYDR",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/HYDR/"
+    },
+    {
+      "name": "Сбербанк",
+      "ticker": "SBER",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/SBER/"
+    },
+    {
+      "name": "Северсталь",
+      "ticker": "CHMF",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/CHMF/"
+    },
+    {
+      "name": "Сегежа",
+      "ticker": "SGZH",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/SGZH/"
+    },
+    {
+      "name": "Селигдар",
+      "ticker": "SELG",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/SELG/"
+    },
+    {
+      "name": "Софтлайн",
+      "ticker": "SOFL",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/SOFL/"
+    },
+    {
+      "name": "Сургутнефтегаз",
+      "ticker": "SNGS",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/SNGS/"
+    },
+    {
+      "name": "Сургутнефтегаз - привилегированные акции",
+      "ticker": "SNGSP",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/SNGSP/"
+    },
+    {
+      "name": "Татнефть",
+      "ticker": "TATN",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/TATN/"
+    },
+    {
+      "name": "Транснефть - привилегированные акции",
+      "ticker": "TRNFP",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/TRNFP/"
+    },
+    {
+      "name": "Трубная Металлургическая Компания",
+      "ticker": "TRMK",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/TRMK/"
+    },
+    {
+      "name": "Т-Технологии",
+      "ticker": "T",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/T/"
+    },
+    {
+      "name": "ФосАгро",
+      "ticker": "PHOR",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/PHOR/"
+    },
+    {
+      "name": "Хэдхантер",
+      "ticker": "HEAD",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/HEAD/"
+    },
+    {
+      "name": "Циан",
+      "ticker": "CNRU",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/CNRU/"
+    },
+    {
+      "name": "ЭсЭфАй",
+      "ticker": "SFIN",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/SFIN/"
+    },
+    {
+      "name": "Южуралзолото ГК",
+      "ticker": "UGLD",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/UGLD/"
+    },
+    {
+      "name": "Яковлев",
+      "ticker": "IRKT",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/IRKT/"
+    },
+    {
+      "name": "Яндекс",
+      "ticker": "YDEX",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/YDEX/"
+    },
+    {
+      "name": "HENDERSON",
+      "ticker": "HNFG",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "TQBR",
+      "url": "https://www.tbank.ru/invest/stocks/HNFG/"
+    },
+    {
+      "name": "X5 RetailGroup ГДР",
+      "ticker": "FIVE@GS",
+      "type": "INSTRUMENT_TYPE_SHARE",
+      "type_label": "Акция",
+      "isin": "",
+      "class_code": "SPBEQRU",
+      "url": "https://www.tbank.ru/invest/stocks/FIVE@GS/"
+    }
+  ]
+}

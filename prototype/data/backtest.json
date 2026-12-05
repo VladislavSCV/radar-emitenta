@@ -1,0 +1,650 @@
+{
+  "generated_utc": "2026-12-03T10:46:24.486124+00:00",
+  "client": "FallbackClient",
+  "fidelity_real_live": {
+    "n_items": 20,
+    "n_scored": 20,
+    "n_with_quote": 3,
+    "quote_verified": 3,
+    "quote_fidelity_pct": 100.0,
+    "fully_verified": 2,
+    "verified_pct": 66.7,
+    "latency_median_s": 18.19,
+    "latency_max_s": 29.86,
+    "event_type_dist": {
+      "none": 6,
+      "null": 11,
+      "terms_change": 1,
+      "major_deal": 2
+    },
+    "signal_vs_background": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "note": "gold = официальный заголовок сообщения (classify_event), не ручная разметка"
+    },
+    "rows": [
+      {
+        "id": "9509727",
+        "issuer": "АО \"УК МКБ Инвестиции\"",
+        "event": "Стоимость чистых активов и расчетная стоимость инвестиционного пая",
+        "pred_type": "none",
+        "pred_level": "info",
+        "verified": false,
+        "quote_ok": false,
+        "has_quote": false,
+        "gold_type": "other",
+        "gold_relevant": false,
+        "latency_s": 16.339,
+        "warnings": [
+          "важного события нет: push не нужен"
+        ]
+      },
+      {
+        "id": "9509726",
+        "issuer": "ООО \"УК \"Финам Менеджмент\"",
+        "event": "Стоимость чистых активов и расчетная стоимость инвестиционного пая",
+        "pred_type": "none",
+        "pred_level": "info",
+        "verified": false,
+        "quote_ok": false,
+        "has_quote": false,
+        "gold_type": "other",
+        "gold_relevant": false,
+        "latency_s": 15.498,
+        "warnings": [
+          "важного события нет: push не нужен"
+        ]
+      },
+      {
+        "id": "9509725",
+        "issuer": "ООО \"УК \"Финам Менеджмент\"",
+        "event": "Стоимость чистых активов и расчетная стоимость инвестиционного пая",
+        "pred_type": "none",
+        "pred_level": "info",
+        "verified": false,
+        "quote_ok": false,
+        "has_quote": false,
+        "gold_type": "other",
+        "gold_relevant": false,
+        "latency_s": 14.12,
+        "warnings": [
+          "важного события нет: push не нужен"
+        ]
+      },
+      {
+        "id": "9509724",
+        "issuer": "ООО \"Нижегородец Восток\"",
+        "event": "Выплаченные доходы по эмиссионным ценным бумагам эмитента",
+        "pred_type": null,
+        "pred_level": "info",
+        "verified": false,
+        "quote_ok": false,
+        "has_quote": false,
+        "gold_type": "other",
+        "gold_relevant": false,
+        "latency_s": 16.086,
+        "warnings": [
+          "событие не извлечено: модель не вернула тип события"
+        ]
+      },
+      {
+        "id": "9509723",
+        "issuer": "АО \"Атомэнергопром\"",
+        "event": "Выплаченные доходы по эмиссионным ценным бумагам эмитента",
+        "pred_type": "none",
+        "pred_level": "info",
+        "verified": false,
+        "quote_ok": false,
+        "has_quote": false,
+        "gold_type": "other",
+        "gold_relevant": false,
+        "latency_s": 21.651,
+        "warnings": [
+          "важного события нет: push не нужен"
+        ]
+      },
+      {
+        "id": "9509722",
+        "issuer": "ООО \"СФО БКС Структурные Ноты\"",
+        "event": "Исключение эмиссионных ценных бумаг эмитента из списка ценных бумаг, допущенных ",
+        "pred_type": null,
+        "pred_level": "info",
+        "verified": false,
+        "quote_ok": false,
+        "has_quote": false,
+        "gold_type": "other",
+        "gold_relevant": false,
+        "latency_s": 21.828,
+        "warnings": [
+          "событие не извлечено: вызов модели не удался"
+        ]
+      },
+      {
+        "id": "9509715",
+        "issuer": "ООО \"УК \"Финам Менеджмент\"",
+        "event": "Стоимость чистых активов и расчетная стоимость инвестиционного пая",
+        "pred_type": null,
+        "pred_level": "info",
+        "verified": false,
+        "quote_ok": false,
+        "has_quote": false,
+        "gold_type": "other",
+        "gold_relevant": false,
+        "latency_s": 19.295,
+        "warnings": [
+          "событие не извлечено: модель не вернула тип события"
+        ]
+      },
+      {
+        "id": "9509713",
+        "issuer": "ПАО \"ФосАгро\"",
+        "event": "Выплаченные доходы по эмиссионным ценным бумагам эмитента",
+        "pred_type": null,
+        "pred_level": "info",
+        "verified": false,
+        "quote_ok": false,
+        "has_quote": false,
+        "gold_type": "other",
+        "gold_relevant": false,
+        "latency_s": 29.864,
+        "warnings": [
+          "событие не извлечено: модель не вернула тип события"
+        ]
+      },
+      {
+        "id": "9509712",
+        "issuer": "ПАО \"Россети\"",
+        "event": "Сведения, оказывающие, по мнению эмитента, существенное влияние на стоимость его",
+        "pred_type": null,
+        "pred_level": "info",
+        "verified": false,
+        "quote_ok": false,
+        "has_quote": false,
+        "gold_type": "other",
+        "gold_relevant": false,
+        "latency_s": 19.009,
+        "warnings": [
+          "событие не извлечено: модель не вернула тип события"
+        ]
+      },
+      {
+        "id": "9509711",
+        "issuer": "АО \"АЛЬФА-БАНК\"",
+        "event": "Выплаченные доходы по эмиссионным ценным бумагам эмитента",
+        "pred_type": "none",
+        "pred_level": "info",
+        "verified": false,
+        "quote_ok": false,
+        "has_quote": false,
+        "gold_type": "other",
+        "gold_relevant": false,
+        "latency_s": 15.804,
+        "warnings": [
+          "важного события нет: push не нужен"
+        ]
+      },
+      {
+        "id": "9509707",
+        "issuer": "АОр \"НП КОНФИЛ\"",
+        "event": "Решения общих собраний участников (акционеров)",
+        "pred_type": null,
+        "pred_level": "info",
+        "verified": false,
+        "quote_ok": false,
+        "has_quote": false,
+        "gold_type": "other",
+        "gold_relevant": false,
+        "latency_s": 17.962,
+        "warnings": [
+          "событие не извлечено: вызов модели не удался"
+        ]
+      },
+      {
+        "id": "9509706",
+        "issuer": "Банк ВТБ (ПАО)",
+        "event": "Погашение облигаций",
+        "pred_type": null,
+        "pred_level": "info",
+        "verified": false,
+        "quote_ok": false,
+        "has_quote": false,
+        "gold_type": "other",
+        "gold_relevant": false,
+        "latency_s": 18.42,
+        "warnings": [
+          "событие не извлечено: вызов модели не удался"
+        ]
+      },
+      {
+        "id": "9509705",
+        "issuer": "Банк ВТБ (ПАО)",
+        "event": "Погашение облигаций",
+        "pred_type": null,
+        "pred_level": "info",
+        "verified": false,
+        "quote_ok": false,
+        "has_quote": false,
+        "gold_type": "other",
+        "gold_relevant": false,
+        "latency_s": 19.348,
+        "warnings": [
+          "событие не извлечено: вызов модели не удался"
+        ]
+      },
+      {
+        "id": "9509704",
+        "issuer": "Банк ВТБ (ПАО)",
+        "event": "Выплаченные доходы по эмиссионным ценным бумагам эмитента",
+        "pred_type": null,
+        "pred_level": "info",
+        "verified": false,
+        "quote_ok": false,
+        "has_quote": false,
+        "gold_type": "other",
+        "gold_relevant": false,
+        "latency_s": 19.023,
+        "warnings": [
+          "событие не извлечено: вызов модели не удался"
+        ]
+      },
+      {
+        "id": "9509700",
+        "issuer": "Банк ВТБ (ПАО)",
+        "event": "Выплаченные доходы по эмиссионным ценным бумагам эмитента",
+        "pred_type": null,
+        "pred_level": "info",
+        "verified": false,
+        "quote_ok": false,
+        "has_quote": false,
+        "gold_type": "other",
+        "gold_relevant": false,
+        "latency_s": 16.813,
+        "warnings": [
+          "событие не извлечено: вызов модели не удался"
+        ]
+      },
+      {
+        "id": "9509699",
+        "issuer": "ООО УК \"АК БАРС КАПИТАЛ\"",
+        "event": "Стоимость чистых активов и расчетная стоимость инвестиционного пая",
+        "pred_type": "none",
+        "pred_level": "info",
+        "verified": false,
+        "quote_ok": false,
+        "has_quote": false,
+        "gold_type": "other",
+        "gold_relevant": false,
+        "latency_s": 14.073,
+        "warnings": [
+          "важного события нет: push не нужен"
+        ]
+      },
+      {
+        "id": "9509697",
+        "issuer": "ПАО \"БАЛТИНВЕСТБАНК\"",
+        "event": "Решения единственного акционера (участника)",
+        "pred_type": "terms_change",
+        "pred_level": "info",
+        "verified": false,
+        "quote_ok": true,
+        "has_quote": true,
+        "gold_type": "other",
+        "gold_relevant": false,
+        "latency_s": 16.849,
+        "warnings": [
+          "объяснение не проверено: тип события «terms_change» не подтверждён источником"
+        ]
+      },
+      {
+        "id": "9509696",
+        "issuer": "АО \"ГК \"Пионер\"",
+        "event": "Решения общих собраний участников (акционеров)",
+        "pred_type": "major_deal",
+        "pred_level": "info",
+        "verified": true,
+        "quote_ok": true,
+        "has_quote": true,
+        "gold_type": "other",
+        "gold_relevant": false,
+        "latency_s": 26.546,
+        "warnings": []
+      },
+      {
+        "id": "9509695",
+        "issuer": "ПАО \"Россети Московский регион\"",
+        "event": "Исключение эмиссионных ценных бумаг эмитента из списка ценных бумаг, допущенных ",
+        "pred_type": null,
+        "pred_level": "info",
+        "verified": false,
+        "quote_ok": false,
+        "has_quote": false,
+        "gold_type": "other",
+        "gold_relevant": false,
+        "latency_s": 23.778,
+        "warnings": [
+          "событие не извлечено: вызов модели не удался"
+        ]
+      },
+      {
+        "id": "9509690",
+        "issuer": "ПАО \"НЗХК\"",
+        "event": "Совершение эмитентом сделки, в совершении которой имеется заинтересованность",
+        "pred_type": "major_deal",
+        "pred_level": "info",
+        "verified": true,
+        "quote_ok": true,
+        "has_quote": true,
+        "gold_type": "other",
+        "gold_relevant": false,
+        "latency_s": 16.299,
+        "warnings": []
+      }
+    ]
+  },
+  "typing_benchmark": {
+    "n": 19,
+    "accuracy": 1.0,
+    "correct": 19,
+    "quote_ok_in_set": 18,
+    "quote_with_quote": 18,
+    "by_origin": {
+      "fixture": {
+        "n": 3,
+        "correct": 3
+      },
+      "real_document": {
+        "n": 1,
+        "correct": 1
+      },
+      "synthetic": {
+        "n": 15,
+        "correct": 15
+      }
+    },
+    "confusion": {
+      "technical_default": {
+        "technical_default": 3
+      },
+      "payment_default": {
+        "payment_default": 4
+      },
+      "offer": {
+        "offer": 2
+      },
+      "price_drop": {
+        "price_drop": 1
+      },
+      "payment_delay": {
+        "payment_delay": 2
+      },
+      "rating_action": {
+        "rating_action": 1
+      },
+      "management_change": {
+        "management_change": 1
+      },
+      "terms_change": {
+        "terms_change": 1
+      },
+      "major_deal": {
+        "major_deal": 1
+      },
+      "bankruptcy": {
+        "bankruptcy": 1
+      },
+      "covenant_breach": {
+        "covenant_breach": 1
+      },
+      "none": {
+        "none": 1
+      }
+    },
+    "per_class": {
+      "bankruptcy": {
+        "support": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "covenant_breach": {
+        "support": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "major_deal": {
+        "support": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "management_change": {
+        "support": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "none": {
+        "support": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "offer": {
+        "support": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "payment_default": {
+        "support": 4,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "payment_delay": {
+        "support": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "price_drop": {
+        "support": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "rating_action": {
+        "support": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "technical_default": {
+        "support": 3,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "terms_change": {
+        "support": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "macro_f1": 1.0,
+    "rows": [
+      {
+        "origin": "real_document",
+        "gold": "technical_default",
+        "pred": "technical_default",
+        "correct": true,
+        "quote_ok": true,
+        "has_quote": true
+      },
+      {
+        "origin": "fixture",
+        "gold": "payment_default",
+        "pred": "payment_default",
+        "correct": true,
+        "quote_ok": true,
+        "has_quote": true
+      },
+      {
+        "origin": "fixture",
+        "gold": "offer",
+        "pred": "offer",
+        "correct": true,
+        "quote_ok": true,
+        "has_quote": true
+      },
+      {
+        "origin": "fixture",
+        "gold": "price_drop",
+        "pred": "price_drop",
+        "correct": true,
+        "quote_ok": true,
+        "has_quote": true
+      },
+      {
+        "origin": "synthetic",
+        "gold": "payment_default",
+        "pred": "payment_default",
+        "correct": true,
+        "quote_ok": true,
+        "has_quote": true
+      },
+      {
+        "origin": "synthetic",
+        "gold": "payment_default",
+        "pred": "payment_default",
+        "correct": true,
+        "quote_ok": true,
+        "has_quote": true
+      },
+      {
+        "origin": "synthetic",
+        "gold": "payment_default",
+        "pred": "payment_default",
+        "correct": true,
+        "quote_ok": true,
+        "has_quote": true
+      },
+      {
+        "origin": "synthetic",
+        "gold": "payment_delay",
+        "pred": "payment_delay",
+        "correct": true,
+        "quote_ok": true,
+        "has_quote": true
+      },
+      {
+        "origin": "synthetic",
+        "gold": "payment_delay",
+        "pred": "payment_delay",
+        "correct": true,
+        "quote_ok": true,
+        "has_quote": true
+      },
+      {
+        "origin": "synthetic",
+        "gold": "technical_default",
+        "pred": "technical_default",
+        "correct": true,
+        "quote_ok": true,
+        "has_quote": true
+      },
+      {
+        "origin": "synthetic",
+        "gold": "technical_default",
+        "pred": "technical_default",
+        "correct": true,
+        "quote_ok": true,
+        "has_quote": true
+      },
+      {
+        "origin": "synthetic",
+        "gold": "offer",
+        "pred": "offer",
+        "correct": true,
+        "quote_ok": true,
+        "has_quote": true
+      },
+      {
+        "origin": "synthetic",
+        "gold": "rating_action",
+        "pred": "rating_action",
+        "correct": true,
+        "quote_ok": true,
+        "has_quote": true
+      },
+      {
+        "origin": "synthetic",
+        "gold": "management_change",
+        "pred": "management_change",
+        "correct": true,
+        "quote_ok": true,
+        "has_quote": true
+      },
+      {
+        "origin": "synthetic",
+        "gold": "terms_change",
+        "pred": "terms_change",
+        "correct": true,
+        "quote_ok": true,
+        "has_quote": true
+      },
+      {
+        "origin": "synthetic",
+        "gold": "major_deal",
+        "pred": "major_deal",
+        "correct": true,
+        "quote_ok": true,
+        "has_quote": true
+      },
+      {
+        "origin": "synthetic",
+        "gold": "bankruptcy",
+        "pred": "bankruptcy",
+        "correct": true,
+        "quote_ok": true,
+        "has_quote": true
+      },
+      {
+        "origin": "synthetic",
+        "gold": "covenant_breach",
+        "pred": "covenant_breach",
+        "correct": true,
+        "quote_ok": true,
+        "has_quote": true
+      },
+      {
+        "origin": "synthetic",
+        "gold": "none",
+        "pred": "none",
+        "correct": true,
+        "quote_ok": false,
+        "has_quote": false
+      }
+    ]
+  },
+  "defaults_context": {
+    "universe_corp_bonds": 3469,
+    "sampled": 200,
+    "fetched": 194,
+    "flag_rows": 35,
+    "has_default": 6,
+    "tech_default_only": 29,
+    "note": "MOEX ISS HASDEFAULT/HASTECHNICALDEFAULT — внешняя разметка. Это НЕ recall детектора: истории раскрытий по всей вселенной у нас нет."
+  },
+  "caveats": [
+    "Fidelity: ground truth = verbatim source text; объективно и воспроизводимо.",
+    "Typing: curated/synthetic labels, n мал — не полевая выборка.",
+    "Defaults: MOEX-флаги это внешний факт наличия дефолтов, НЕ recall системы.",
+    "Живой n зависит от текущей ленты disclosure.ru на момент прогона."
+  ]
+}

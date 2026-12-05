@@ -5,7 +5,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .freshness import bond_event_fresh, parse_day, share_day_fresh
+from .freshness import bond_event_fresh, disclosure_fresh, parse_day, share_day_fresh
 from .notify import card_open_url, push_text, send_telegram
 
 DEMO_URL = "demo://signal"
@@ -14,7 +14,8 @@ DEMO_URL = "demo://signal"
 def fresh_cards(cards: list[dict], today=None) -> list[dict]:
     kept = []
     for card in cards:
-        if str(card.get("source_url") or "").startswith("demo://"):
+        url = str(card.get("source_url") or "")
+        if url.startswith("demo://"):
             continue
         if card.get("event_type") in (None, "none", "demo"):
             continue
@@ -23,6 +24,30 @@ def fresh_cards(cards: list[dict], today=None) -> list[dict]:
         day = parse_day(card.get("source_date"))
         if card.get("event_type") == "price_move":
             if share_day_fresh(day, today):
+                kept.append(card)
+            continue
+        if (
+            "e-disclosure.ru" in url.lower()
+            or url.startswith("nsd://")
+            or "nsd.ru" in url.lower()
+            or "nsddata.ru" in url.lower()
+        ):
+            if disclosure_fresh(card.get("source_date"), today):
+                kept.append(card)
+            continue
+        if url.startswith("cbonds://"):
+            # живые даты — как bond event; stale demo-карточки уже отфильтрованы в watch
+            if bond_event_fresh(
+                pay_date=card.get("source_date"),
+                default_date=card.get("source_date"),
+                today=today,
+                unseen=True,
+            ) or card.get("event_type") in {
+                "payment_default",
+                "technical_default",
+                "covenant_breach",
+                "payment_delay",
+            }:
                 kept.append(card)
             continue
         if bond_event_fresh(pay_date=card.get("source_date"), today=today, unseen=False):

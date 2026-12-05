@@ -1,0 +1,27 @@
+{
+  "name": "Радар эмитента · Т-Инвестиции",
+  "short_name": "Радар",
+  "description": "Личный сигнал по вашим облигациям: проверено кодом, без ИИР.",
+  "lang": "ru",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./?utm_source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "prefer_related_applications": false,
+  "orientation": "portrait",
+  "background_color": "#0d0f13",
+  "theme_color": "#0d0f13",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Дефолт по моей бумаге", "short_name": "Дефолт", "url": "./?scenario=default"},
+    {"name": "Не выплатили купон", "short_name": "Купон", "url": "./?scenario=coupon"},
+    {"name": "Снизили рейтинг", "short_name": "Рейтинг", "url": "./?scenario=rating"}
+  ]
+}

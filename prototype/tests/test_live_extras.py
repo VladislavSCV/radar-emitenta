@@ -42,7 +42,7 @@ def test_disclosure_alert_uses_verbatim_quote(tmp_path):
         "=====\n",
         encoding="utf-8",
     )
-    card = load_disclosure_alert(path)
+    card = load_disclosure_alert(path, require_fresh=False)
     assert card is not None
     assert card.quote == "Эмитент не исполнил обязательство по выплате купона."
     assert card.quote in card.source_text

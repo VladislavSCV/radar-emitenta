@@ -6,6 +6,7 @@ import re
 import urllib.error
 import urllib.parse
 import urllib.request
+from dataclasses import dataclass, field
 from typing import Any
 
 from pathlib import Path
@@ -15,6 +16,7 @@ from ..httpjson import ApiError, ssl_context
 
 ROOT = Path(__file__).resolve().parents[3]
 BASE = "https://nsddata.ru/api_v2"
+_TAG = re.compile(r"<[^>]+>")
 
 
 class NsdClient:
@@ -35,8 +37,12 @@ class NsdClient:
             or ""
         ).strip()
 
+    @property
+    def configured(self) -> bool:
+        return bool(self.api_key or self.jwt)
+
     def require_auth(self) -> None:
-        if not self.api_key and not self.jwt:
+        if not self.configured:
             raise ApiError("нет NSD_API_KEY / NSD_JWT в .env")
 
     def _get(self, resource: str, params: dict | None = None) -> Any:
@@ -70,40 +76,133 @@ class NsdClient:
         return []
 
 
-_TAG = re.compile(r"<[^>]+>")
+@dataclass
+class NsdMessage:
+    """Сообщение GetNews + поля для матчинга и dedupe."""
+
+    issuer: str
+    published_at: str
+    source_url: str
+    text: str
+    index: int
+    nsd_id: str = ""
+    ca_type: str = ""
+    ticker_hints: list[str] = field(default_factory=list)
+
+    def as_corpus_message(self) -> Message:
+        return Message(
+            issuer=self.issuer,
+            published_at=self.published_at,
+            source_url=self.source_url,
+            text=self.text,
+            index=self.index,
+        )
 
 
-def news_to_messages(items: list[dict]) -> list[Message]:
-    out: list[Message] = []
+def _plain(raw: str) -> str:
+    text = _TAG.sub(" ", raw or "")
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _issuer_from_item(it: dict) -> str:
+    data = it.get("data") if isinstance(it.get("data"), dict) else {}
+    for key in ("issuer", "issuer_name", "org_name", "organization"):
+        val = it.get(key) or (data.get(key) if isinstance(data, dict) else None)
+        if isinstance(val, str) and val.strip():
+            return val.strip()
+        if isinstance(val, dict):
+            name = val.get("name_ru") or val.get("name") or val.get("short_name")
+            if name:
+                return str(name).strip()
+    for nest_key in ("organizations", "issuers", "orgs"):
+        nest = data.get(nest_key) if isinstance(data, dict) else None
+        if isinstance(nest, list) and nest:
+            row = nest[0]
+            if isinstance(row, dict):
+                name = row.get("name_ru") or row.get("name") or row.get("short_name")
+                if name:
+                    return str(name).strip()
+            elif isinstance(row, str) and row.strip():
+                return row.strip()
+    ca = str(it.get("ca_type") or "").strip()
+    return ca or "НРД"
+
+
+def _link_from_item(it: dict, index: int) -> str:
+    data = it.get("data") if isinstance(it.get("data"), dict) else {}
+    link = ""
+    if isinstance(data, dict):
+        link = str(data.get("link") or data.get("url") or "")
+    if not link:
+        link = str(it.get("link") or it.get("url") or "")
+    if link:
+        return link
+    news_id = it.get("id") or it.get("content_id_out") or index
+    return f"nsd://news/{news_id}"
+
+
+def _ticker_hints(it: dict) -> list[str]:
+    hints: list[str] = []
+    data = it.get("data") if isinstance(it.get("data"), dict) else {}
+    bags: list[Any] = []
+    if isinstance(data, dict):
+        for key in ("securities", "bonds", "instruments"):
+            val = data.get(key)
+            if isinstance(val, list):
+                bags.extend(val)
+            elif isinstance(val, dict):
+                bags.append(val)
+    for row in bags:
+        if not isinstance(row, dict):
+            continue
+        for key in ("ticker", "secid", "isin", "reg_number", "name_ru", "name"):
+            val = row.get(key)
+            if val:
+                hints.append(str(val).strip())
+    return hints
+
+
+def news_to_messages(items: list[dict]) -> list[NsdMessage]:
+    out: list[NsdMessage] = []
     for i, it in enumerate(items):
         title = str(it.get("title_ru") or it.get("title") or "").strip()
-        body = str(it.get("body_ru") or it.get("announce_ru") or it.get("body") or "").strip()
-        body = _TAG.sub(" ", body)
-        body = re.sub(r"\s+", " ", body).strip()
+        body = _plain(str(it.get("body_ru") or it.get("announce_ru") or it.get("body") or ""))
         text = (title + "\n" + body).strip()
         if not text:
             continue
-        link = ""
-        data = it.get("data") if isinstance(it.get("data"), dict) else {}
-        if isinstance(data, dict):
-            link = str(data.get("link") or "")
-        out.append(Message(
-            issuer=str(it.get("ca_type") or "НРД"),
-            published_at=str(it.get("pub_date") or it.get("news_date") or "")[:10],
-            source_url=link or f"nsd://news/{it.get('id') or i}",
-            text=text,
-            index=len(out),
-        ))
+        published = str(it.get("pub_date") or it.get("news_date") or "")[:10]
+        nsd_id = str(it.get("id") or it.get("content_id_out") or len(out))
+        out.append(
+            NsdMessage(
+                issuer=_issuer_from_item(it),
+                published_at=published,
+                source_url=_link_from_item(it, i),
+                text=text,
+                index=len(out),
+                nsd_id=nsd_id,
+                ca_type=str(it.get("ca_type") or ""),
+                ticker_hints=_ticker_hints(it),
+            )
+        )
     return out
+
+
+def nsd_fingerprint(message: NsdMessage) -> str:
+    day = (message.published_at or "")[:10]
+    return f"nsd|{message.nsd_id}|{day}|{(message.issuer or '')[:40]}"
 
 
 def nsd_status(env: dict) -> dict:
     client = NsdClient(env)
-    if not client.api_key and not client.jwt:
+    if not client.configured:
         return {
             "ok": False,
             "auth_configured": False,
-            "note": "Нужен NSD_API_KEY или NSD_JWT (тест до 14 дней на nsddata.ru).",
+            "note": (
+                "Нужен NSD_API_KEY или NSD_JWT. "
+                "Тест 14 дней: https://nsddata.ru/ru → «Стать клиентом» → тестовый доступ → GetNews. "
+                "Ключ: https://nsddata.ru/ru/lk/api-key"
+            ),
         }
     try:
         items = client.news(3)

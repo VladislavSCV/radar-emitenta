@@ -1,0 +1,1364 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Радар эмитента · личный сигнал</title>
+<meta name="theme-color" content="#0d0f13">
+<meta name="description" content="Личный сигнал по вашим облигациям: цитата проверена кодом, без ИИР.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Радар">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0f13;--card:#16181e;--ink:#eef0f5;--mute:#98a0ad;--line:#262a32;
+  --link:#5aa9ff;--acc:#ffdd2d;--accink:#111;--red:#ff5567;--yel:#e0a800;
+  --soft:#1c1f27;--ok:#34d17d;--radius:16px;--shadow:0 1px 2px rgba(0,0,0,.4);
+  --bar-h:48px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;padding-top:0;
+  background:radial-gradient(1200px 600px at 50% -10%, #1a1d25 0%, var(--bg) 55%) fixed, var(--bg);
+  color:var(--ink);
+  font:15px/1.45 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+
+.demo-bar{
+  position:fixed;top:0;left:0;right:0;z-index:30;height:var(--bar-h);
+  display:none;align-items:center;justify-content:space-between;gap:10px;
+  padding:0 12px;background:#111318;color:#f2f2f2;font-size:12px;
+}
+.demo-bar .left{color:#a8adb6;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.demo-bar .right{display:flex;gap:8px;align-items:center;flex:none}
+.demo-bar a,.demo-bar button{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:32px;padding:0 12px;border-radius:10px;font-weight:700;font-size:12px;text-decoration:none;border:0;
+}
+.demo-bar .primary{background:var(--acc);color:var(--accink)}
+.demo-bar .ghost{background:transparent;color:#f2f2f2;border:1px solid rgba(255,255,255,.22)}
+
+.coach-scrim{
+  position:fixed;inset:0;z-index:38;display:none;pointer-events:none;
+  background:rgba(8,10,14,.32);
+}
+.coach-scrim.on{display:block}
+.coach{
+  position:fixed;z-index:46;pointer-events:auto;
+  width:min(400px,calc(100% - 28px));
+  background:#111318;color:#f5f5f7;border-radius:16px;padding:14px 15px 13px;
+  box-shadow:0 18px 48px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.08);
+  display:none;max-height:min(52vh,360px);overflow:auto;
+  left:50%;top:42%;transform:translate(-50%,-50%);
+}
+.coach.on{display:block}
+.coach.fresh{animation:coachIn .2s cubic-bezier(.2,.8,.2,1)}
+@keyframes coachIn{from{opacity:0}to{opacity:1}}
+.coach .kicker{
+  font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  color:#8b909a;margin:0 0 6px;
+}
+.coach b{display:block;font-size:15px;margin:0 0 5px;letter-spacing:-.02em}
+.coach p{margin:0 0 12px;font-size:13.5px;color:#c3c7cf;line-height:1.45}
+.coach .row{display:flex;gap:8px;align-items:center}
+.coach .go{
+  background:var(--acc);color:#111;border:0;border-radius:12px;
+  min-height:44px;padding:0 16px;font-weight:800;margin-left:auto;
+}
+.coach .skip{background:none;border:0;color:#8b909a;font-size:13px;min-height:44px;padding:0 10px;font-weight:600}
+.hl-pulse{
+  position:relative;z-index:42 !important;
+  outline:3px solid var(--acc);outline-offset:4px;border-radius:14px;
+  box-shadow:0 0 0 6px rgba(255,221,45,.2),0 10px 28px rgba(0,0,0,.12);
+  animation:pulseOut 1.5s ease infinite;
+}
+@keyframes pulseOut{0%,100%{outline-color:rgba(255,221,45,.95)}50%{outline-color:rgba(255,221,45,.35)}}
+
+.picker{display:none;gap:8px;flex-wrap:wrap;max-width:1100px;margin:0 auto;padding:12px 16px 0}
+.picker.show{display:flex}
+.picker button{
+  border:1px solid var(--line);background:#fff;border-radius:999px;
+  min-height:36px;padding:0 14px;font-size:12px;font-weight:600;color:var(--mute);
+}
+.picker button.on{background:#111318;color:#fff;border-color:#111318}
+
+.screen{display:none}.screen.on{display:block}
+
+.push-stage{
+  min-height:calc(100vh - var(--bar-h) - 80px);
+  display:flex;align-items:center;justify-content:center;padding:28px 16px;
+}
+.push-wrap{width:min(380px,100%)}
+.phone{
+  background:#0c0d10;border-radius:28px;padding:14px;
+  box-shadow:0 24px 60px rgba(17,19,24,.28);
+}
+.phone-notch{height:14px}
+.push-card{
+  background:#23252b;color:#f2f2f2;border-radius:16px;padding:14px;
+  cursor:pointer;border:0;width:100%;text-align:left;
+  transition:transform .12s ease, background .12s ease;
+}
+.push-card:hover{background:#2b2e35}
+.push-card:active{transform:scale(.985)}
+.push-card .row{display:flex;gap:12px;align-items:flex-start}
+.push-card .ico{
+  width:36px;height:36px;border-radius:10px;background:var(--acc);color:#111;
+  display:grid;place-items:center;font-weight:800;flex:none;
+}
+.push-card b{display:block;font-size:13px;font-weight:700}
+.push-card .body{display:block;font-size:13px;color:#c9ccd3;margin-top:3px;line-height:1.35}
+.push-card small{display:block;color:#8b909a;font-size:11px;margin-top:6px}
+.hint{
+  text-align:left;max-width:380px;margin:16px auto 0;
+  display:grid;gap:6px;color:var(--mute);font-size:13px;line-height:1.4;
+}
+.hint .hrow{
+  background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+}
+.hint .hrow b{color:var(--ink);font-weight:700;margin-right:4px}
+.side .sub + .sub{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+
+.topbar{
+  background:#fff;border-bottom:1px solid var(--line);
+  padding:12px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;
+}
+.brand{font-weight:800;letter-spacing:-.02em}
+.topbar nav{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.topbar nav b{color:var(--ink)}
+.subnav{
+  background:#fff;border-bottom:1px solid var(--line);
+  padding:0 20px;display:flex;gap:18px;font-size:13px;color:var(--mute);overflow:auto;
+}
+.subnav span{padding:12px 0;border-bottom:2px solid transparent;white-space:nowrap}
+.subnav .on{color:var(--ink);font-weight:700;border-bottom-color:var(--acc)}
+
+.wrap{
+  max-width:720px;margin:0 auto;padding:16px;
+  display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start;
+}
+body.show-extra .wrap{max-width:1100px;grid-template-columns:minmax(0,1fr) 292px}
+@media(max-width:900px){.wrap,body.show-extra .wrap{grid-template-columns:1fr;padding:12px}}
+
+.card{background:var(--card);border-radius:var(--radius);padding:20px 20px 18px;box-shadow:var(--shadow)}
+.side .card{margin-bottom:12px;padding:14px 15px}
+.side b{display:block;font-size:13px;letter-spacing:-.01em}
+.side .sub{font-size:12px;color:var(--mute);margin:7px 0 0;line-height:1.45}
+.side .sub strong{color:var(--ink);font-weight:700}
+.side .sub + .sub{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+
+.back{
+  border:0;background:none;color:var(--link);padding:0;margin:0 0 12px;
+  font-weight:600;min-height:40px;display:inline-flex;align-items:center;
+}
+.opened-from{margin:-4px 0 12px;color:var(--mute);font-size:13px}
+.noise,.sec-help,#screen-push{display:none}
+body.show-extra{padding-top:var(--bar-h)}
+body.show-extra .demo-bar{display:flex}
+body.show-extra .noise,body.show-extra .sec-help{display:block}
+body.show-extra nav.noise,body.show-extra .subnav.noise,body.show-extra .meta-row{display:flex}
+body.show-extra #screen-push.screen.on{display:block}
+body.show-extra .side.noise{display:block}
+
+.signal-head{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px}
+.signal-mark{
+  width:40px;height:40px;border-radius:12px;background:#111318;color:var(--acc);
+  display:grid;place-items:center;font-weight:800;flex:none;font-size:14px;
+}
+.signal-head .name{font-weight:700;font-size:15px}
+.signal-head .meta{font-size:12px;color:var(--mute);margin-top:3px;line-height:1.35}
+
+.title-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.badge{
+  display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;
+  font-size:11px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;
+}
+.badge.red{background:#fde8ea;color:var(--red)}
+.badge.yellow{background:#fff6d9;color:var(--yel)}
+.badge.info{background:#eaf3ff;color:#175cd3}
+.badge.verified{
+  background:#e6f7ec;color:var(--ok);border:1px solid #b7e4c7;
+  font-size:10px;letter-spacing:.03em;
+}
+.badge.unverified{background:#fff0f0;color:var(--red);border:1px solid #fcc;font-size:10px}
+.badge.demo-data{
+  background:#fff4e5;color:#b45309;border:1px solid #fed7aa;
+  font-size:9.5px;letter-spacing:.04em;vertical-align:middle;margin-left:8px;
+}
+
+/* ── разделитель личное / общее ── */
+.privacy-split{
+  display:flex;align-items:center;gap:12px;margin:24px 0 8px;
+  padding:10px 14px;border-radius:12px;
+  background:linear-gradient(90deg, rgba(17,19,24,.04) 0%, rgba(17,19,24,.01) 100%);
+  border:1px solid var(--line);
+}
+.privacy-split .lock-icon{
+  width:32px;height:32px;border-radius:50%;background:var(--soft);
+  display:grid;place-items:center;font-size:14px;flex:none;
+}
+.privacy-split .split-text{font-size:12px;color:var(--mute);line-height:1.35}
+.privacy-split .split-text strong{color:var(--ink);font-weight:700}
+.privacy-split .split-divider{
+  flex:1;height:1px;background:var(--line);
+}
+.privacy-split .split-label{
+  font-size:11px;font-weight:700;color:var(--mute);white-space:nowrap;
+  letter-spacing:.02em;
+}
+h1{font-size:clamp(22px,3.2vw,28px);line-height:1.2;margin:0 0 8px;letter-spacing:-.03em;font-weight:800}
+.lead{font-weight:600;font-size:16px;margin:0 0 4px;line-height:1.4}
+.moat-tag{
+  margin:10px 0 4px;padding:10px 12px;border-radius:10px;
+  background:#f3f8ff;border:1px solid #d6e6ff;color:#175cd3;
+  font-size:12.5px;font-weight:600;line-height:1.4;
+}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+  background:var(--soft);border:1px solid var(--line);font-size:12px;color:var(--mute);font-weight:600;
+}
+.pill strong{color:var(--ink);font-weight:700}
+
+.section{margin:20px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.section:first-of-type{margin-top:6px}
+.section h2{font-size:15px;margin:0 0 8px;font-weight:800;letter-spacing:-.01em}
+.quote{
+  margin:0;padding:12px 14px;border-left:3px solid var(--acc);
+  background:var(--soft);border-radius:0 10px 10px 0;font-size:14px;line-height:1.45;
+}
+.muted{color:var(--mute);font-size:13px;line-height:1.4}
+.section > .muted{margin:8px 0 0}
+.section .sec-help{margin:0 0 10px;font-size:12.5px;color:var(--mute);line-height:1.4}
+
+.facts{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0 0}
+.facts th,.facts td{border-top:1px solid var(--line);padding:9px 6px;vertical-align:top;text-align:left}
+.facts th{width:36%;color:var(--mute);font-weight:600}
+.list{margin:8px 0 0;padding-left:18px}
+.list li{margin:6px 0;line-height:1.4}
+.list.empty{list-style:none;padding:0;color:var(--mute);font-size:13px}
+
+.prompt-box{
+  margin:8px 0 0;padding:12px 14px;border-radius:12px;
+  background:#0f1218;color:#e8eaef;font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  white-space:pre-wrap;word-break:break-word;max-height:220px;overflow:auto;
+}
+.ask-list{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.ask-item{
+  border:1px solid var(--line);background:#fff;border-radius:12px;
+  min-height:40px;padding:8px 12px;font-size:12px;font-weight:600;text-align:left;max-width:100%;
+}
+.ask-item:hover{border-color:#c9ced6}
+
+.callout{background:var(--soft);border-radius:14px;padding:15px;margin:20px 0 0}
+.callout b{display:block;margin:0 0 6px;font-size:14px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+.btn{
+  border:0;border-radius:12px;padding:0 15px;font-weight:700;
+  min-height:44px;display:inline-flex;align-items:center;justify-content:center;
+}
+.btn.main{background:var(--acc);color:var(--accink)}
+.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn:active{transform:scale(.98)}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+.chip{
+  display:flex;align-items:center;gap:8px;background:var(--soft);border:1px solid var(--line);
+  border-radius:12px;padding:8px 12px;min-height:44px;text-decoration:none;color:inherit;font-weight:600;font-size:13px;
+}
+.chip .dot{
+  width:28px;height:28px;border-radius:50%;background:#111;color:var(--acc);
+  display:grid;place-items:center;font-size:11px;font-weight:800;
+}
+.disc{font-size:12px;color:var(--mute);margin:12px 0 0;line-height:1.4}
+
+details.callout{cursor:pointer}
+details.callout summary{font-weight:700;list-style:none}
+details.callout summary::-webkit-details-marker{display:none}
+.comments{margin-top:12px}
+.cinput{display:flex;gap:8px;margin-bottom:12px;align-items:center}
+.cinput .ava{
+  width:32px;height:32px;border-radius:50%;background:#111;color:var(--acc);
+  display:grid;place-items:center;font-size:11px;font-weight:800;flex:none;
+}
+.cinput input{
+  flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;
+  min-height:44px;font:inherit;color:var(--mute);
+}
+.comment{display:flex;gap:8px;margin:10px 0;align-items:flex-start}
+.comment .ava{
+  width:28px;height:28px;border-radius:50%;background:#dfe3ea;color:#111;
+  display:grid;place-items:center;font-size:11px;font-weight:700;flex:none;
+}
+.comment .bubble{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;flex:1;font-size:13px}
+.comment .bubble b{display:block;margin-bottom:2px;font-size:12px}
+
+.links a{display:block;padding:10px 0;border-top:1px solid var(--line);font-size:14px;font-weight:600}
+.links a span{display:block;color:var(--mute);font-size:12px;font-weight:500;margin-top:2px}
+
+.toast{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%);
+  background:#323236;color:#fff;padding:10px 14px;border-radius:12px;font-size:13px;
+  opacity:0;transition:.2s;z-index:50;pointer-events:none;
+}
+.toast.show{opacity:1}
+body.coach-open .toast{bottom:auto;top:max(60px, env(safe-area-inset-top));z-index:48}
+@media(max-width:480px){
+  .card{padding:16px 14px 14px;border-radius:14px}
+  .topbar,.subnav{padding-left:14px;padding-right:14px}
+  .actions{flex-direction:column;align-items:stretch}
+  .btn{width:100%;justify-content:center}
+}
+
+/* ── Т-Банк dark reskin overrides ── */
+.card{background:linear-gradient(180deg,#181b22 0%,var(--card) 100%);border:1px solid var(--line);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+.topbar{background:#0b0d11;border-bottom:1px solid var(--line);color:var(--ink)}
+.topbar .brand{color:var(--ink);font-weight:800;letter-spacing:-.02em}
+.subnav{background:#0b0d11;border-bottom:1px solid var(--line)}
+.subnav span{color:var(--mute)}
+.subnav span.on{color:var(--acc);border-color:var(--acc)}
+.badge.verified{background:rgba(52,209,125,.14);color:#4be08f;border:1px solid rgba(52,209,125,.32)}
+.badge.red{background:rgba(255,85,103,.15);color:#ff8090;border:1px solid rgba(255,85,103,.3)}
+.badge.unverified{background:rgba(255,85,103,.12);color:#ff8090;border:1px solid rgba(255,85,103,.3)}
+.badge.demo-data{background:rgba(255,221,45,.12);color:#ffdd2d;border:1px solid rgba(255,221,45,.35)}
+.moat-tag{background:rgba(90,169,255,.1);border:1px solid rgba(90,169,255,.28);color:#9cc7ff}
+.signal-mark{background:var(--acc);color:#111}
+.picker button{background:#1b1e26;border:1px solid var(--line);color:var(--mute)}
+.picker button.on{background:var(--acc);color:#111;border-color:var(--acc)}
+.hint .hrow{background:#1b1e26;border:1px solid var(--line)}
+.badge.yellow{background:rgba(255,221,45,.15);color:#ffdd2d;border:1px solid rgba(255,221,45,.3)}
+.badge.info{background:rgba(90,169,255,.14);color:#7cb8ff;border:1px solid rgba(90,169,255,.3)}
+.pill{background:var(--soft);border:1px solid var(--line);color:var(--mute)}
+.pill strong{color:var(--ink)}
+.quote{background:var(--soft);border-left:3px solid var(--acc)}
+.ask-item{background:#1b1e26;border:1px solid var(--line);color:var(--ink)}
+.ask-item:hover{border-color:#3a404c}
+.btn.ghost{background:#1b1e26;border:1px solid var(--line);color:var(--ink)}
+.chip{background:var(--soft);border:1px solid var(--line)}
+.cinput input{background:#1b1e26;border:1px solid var(--line);color:var(--ink)}
+.comment .ava{background:#2a2e38;color:var(--ink)}
+.comment .bubble{background:#1b1e26;border:1px solid var(--line)}
+.prompt-box{background:#0a0c10;color:#d6d9e0;border:1px solid var(--line)}
+.toast{background:#2a2e38;color:var(--ink)}
+.proof-hero{display:flex;align-items:center;gap:12px;margin:14px 0 2px;padding:13px 16px;border-radius:14px;
+  background:linear-gradient(90deg,rgba(52,209,125,.16),rgba(52,209,125,.03));
+  border:1px solid rgba(52,209,125,.42);box-shadow:0 0 0 1px rgba(52,209,125,.08) inset}
+.proof-hero .badge.verified{font-size:12px;padding:7px 12px;letter-spacing:.02em;flex:none}
+.proof-hero .ph-sub{font-size:12.5px;color:var(--mute);line-height:1.35}
+.proof-hero .ph-sub strong{color:#4be08f;font-weight:700}
+.proof-hero.warn{background:linear-gradient(90deg,rgba(255,85,103,.14),rgba(255,85,103,.02));border-color:rgba(255,85,103,.42);box-shadow:0 0 0 1px rgba(255,85,103,.08) inset}
+.proof-hero.warn .ph-sub strong{color:#ff8090}
+.privacy-split{display:flex;flex-direction:column;gap:8px;margin:24px 0 8px;padding:0;background:none;border:0}
+.ps-band{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px}
+.ps-band.top{background:linear-gradient(90deg,rgba(90,169,255,.14),rgba(90,169,255,.03));border:1px solid rgba(90,169,255,.3)}
+.ps-band.bottom{background:linear-gradient(90deg,rgba(255,221,45,.12),rgba(255,221,45,.02));border:1px solid rgba(255,221,45,.3)}
+.ps-band .lock-icon{width:32px;height:32px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:14px;flex:none}
+.ps-band .split-text{font-size:12.5px;color:var(--mute);line-height:1.4}
+.ps-band .split-text strong{color:var(--ink);font-weight:700}
+
+/* ── mobile-app feel: transitions, ripple, haptic affordance ── */
+.screen.on{animation:scIn .26s cubic-bezier(.2,.8,.2,1)}
+@keyframes scIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{animation:cardIn .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes cardIn{from{opacity:0;transform:translateY(6px) scale(.995)}to{opacity:1;transform:none}}
+.proof-hero .badge.verified{animation:sealedIn .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes sealedIn{0%{transform:scale(.8);opacity:.4}60%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+.scenario,.btn,.push-card,.picker button{position:relative;overflow:hidden}
+.ripple{position:absolute;border-radius:50%;transform:scale(0);animation:ripple .5s ease-out;background:rgba(255,221,45,.35);pointer-events:none}
+@keyframes ripple{to{transform:scale(2.4);opacity:0}}
+@media(prefers-reduced-motion:reduce){.screen.on,.card,.proof-hero .badge.verified{animation:none}.ripple{display:none}}
+
+/* ── быстрый выбор 3 идеальных сценариев ── */
+.scenario-bar{display:flex;gap:10px;overflow-x:auto;padding:12px 16px 2px;max-width:1100px;margin:0 auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.scenario-bar::-webkit-scrollbar{display:none}
+.scenario{flex:0 0 auto;min-width:158px;max-width:210px;text-align:left;background:#16181e;border:1px solid var(--line);border-radius:14px;padding:11px 13px 12px;color:var(--ink);transition:border-color .15s,transform .1s}
+.scenario:active{transform:scale(.97)}
+.scenario .n{font-size:11px;font-weight:800;color:var(--acc);letter-spacing:.05em}
+.scenario .t{font-size:13.5px;font-weight:800;margin-top:3px;letter-spacing:-.01em}
+.scenario .s{font-size:11.5px;color:var(--mute);margin-top:3px;line-height:1.3}
+.scenario.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset,0 8px 24px rgba(255,221,45,.08)}
+
+/* ── индикатор офлайн/кэш ── */
+.net-pill{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;display:none;align-items:center;gap:7px;
+  background:#2a2e38;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:12px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.net-pill.show{display:inline-flex}
+.net-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.net-pill.cache .dot{background:var(--acc)}
+.net-pill.off .dot{background:var(--red)}
+
+/* ── «Как это работает» (MCP / логика) ── */
+.hiw{margin:18px 0 0;background:linear-gradient(180deg,#171a22,#13151c);border:1px solid var(--line);border-radius:14px;padding:14px 15px;cursor:pointer}
+.hiw summary{font-weight:800;list-style:none;display:flex;align-items:center;gap:9px;letter-spacing:-.01em}
+.hiw summary::-webkit-details-marker{display:none}
+.hiw summary .chev{margin-left:auto;color:var(--mute);transition:transform .2s}
+.hiw[open] summary .chev{transform:rotate(180deg)}
+.hiw .hiw-sub{font-size:12px;color:var(--mute);margin:8px 0 0;line-height:1.4}
+.hiw-flow{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.fstep{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:#141720;border:1px solid #262a32}
+.fstep .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;font-size:14px;background:var(--soft)}
+.fstep .tx{font-size:12.5px;color:var(--mute);line-height:1.4}
+.fstep .tx b{color:var(--ink);display:block;font-size:13px;margin-bottom:1px}
+.fstep.shared{border-color:rgba(255,221,45,.35)}
+.fstep.shared .ic{background:rgba(255,221,45,.16)}
+.fstep.private{border-color:rgba(90,169,255,.35)}
+.fstep.private .ic{background:rgba(90,169,255,.16)}
+.ftag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.04em;border-radius:999px;padding:2px 8px;margin-top:6px}
+.ftag.pub{background:rgba(255,221,45,.14);color:#ffdd2d;border:1px solid rgba(255,221,45,.3)}
+.ftag.priv{background:rgba(90,169,255,.14);color:#7cb8ff;border:1px solid rgba(90,169,255,.3)}
+.crossline{text-align:center;font-size:11.5px;color:var(--mute);font-weight:700;padding:2px 0}
+.crossline span{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.bizwrap{display:grid;gap:8px;margin-top:12px}
+.biz{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#141720;border:1px solid var(--line)}
+.biz .num{font-size:18px;font-weight:800;color:var(--acc);flex:none;min-width:44px}
+.biz .txt{font-size:12px;color:var(--mute);line-height:1.35}
+.biz .txt b{color:var(--ink)}
+
+/* ── in-app уведомление (пуш из приложения, без мессенджеров) ── */
+.push-actions{display:flex;flex-direction:column;gap:8px;margin:14px auto 0;max-width:380px}
+.inapp-banner{position:fixed;left:0;right:0;top:0;z-index:90;display:flex;gap:11px;align-items:flex-start;
+  margin:8px auto 0;max-width:420px;width:calc(100% - 20px);
+  background:linear-gradient(180deg,#2a2e38,#1e2128);border:1px solid #3a3f4b;border-radius:16px;padding:12px 13px;
+  box-shadow:0 16px 50px rgba(0,0,0,.6);transform:translateY(-180%);transition:transform .35s cubic-bezier(.2,.9,.3,1);cursor:pointer}
+.inapp-banner.show{transform:translateY(0)}
+.inapp-banner .ia-ico{flex:none;width:30px;height:30px;border-radius:8px;background:var(--acc);color:#111;font-weight:800;display:grid;place-items:center}
+.inapp-banner .ia-body{flex:1;min-width:0}
+.inapp-banner .ia-body b{display:block;font-size:13px;font-weight:800}
+.inapp-banner .ia-body span{display:block;font-size:12px;color:#c9ccd3;line-height:1.35;margin-top:2px}
+.inapp-banner .ia-x{flex:none;color:#8b909a;font-size:13px;padding:2px 4px}
+/* ── MCP live ── */
+.mcp-live{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.mcp-out{margin-top:10px;font-size:11.5px;line-height:1.45;color:#b9c7e6;background:#0f1219;border:1px solid var(--line);border-radius:10px;padding:10px 11px;white-space:pre-wrap;word-break:break-word;max-height:240px;overflow:auto}
+
+/* ── лёгкий намёк: непонятно — можно спросить AI-бота ── */
+.ai-hint{margin:0 0 10px;font-size:12.5px;line-height:1.5;color:var(--mute);border-left:2px solid var(--acc);padding:2px 0 2px 11px}
+.ai-hint b{color:#dfe3ea;font-weight:700}
+
+</style>
+</head>
+<body>
+<div class="inapp-banner" id="inapp-banner" role="status" aria-live="polite">
+  <div class="ia-ico">Т</div>
+  <div class="ia-body"><b id="ia-title">Т‑Инвестиции · Радар</b><span id="ia-text">—</span></div>
+  <div class="ia-x" id="ia-close">✕</div>
+</div>
+<div class="demo-bar" id="demo-bar">
+  <span class="left">Лента — только сигналы: события облигаций и акции из избранного, если дневная цена сдвинулась минимум на 3%.</span>
+  <span class="right">
+    <a class="ghost" href="learn.html">Коротко</a>
+    <button type="button" class="primary" id="demo-start">Гид</button>
+  </span>
+</div>
+
+<div class="coach-scrim" id="coach-scrim" hidden></div>
+<div class="coach" id="coach" role="dialog" aria-modal="true" aria-labelledby="coach-title" aria-live="polite">
+  <div class="kicker">Гид · <span id="coach-n">—</span></div>
+  <b id="coach-title">—</b>
+  <p id="coach-text">—</p>
+  <div class="row">
+    <button class="skip" type="button" id="coach-skip">Стоп</button>
+    <button class="go" type="button" id="coach-go">Дальше</button>
+  </div>
+</div>
+
+<section class="screen" id="screen-push">
+  <div class="push-stage">
+    <div class="push-wrap">
+      <div class="phone" id="push-phone">
+        <div class="phone-notch"></div>
+        <button class="push-card" id="push-card" type="button">
+          <div class="row">
+            <div class="ico">Т</div>
+            <div>
+              <b id="push-title">Т‑Инвестиции · Радар</b>
+              <span class="body" id="push-body">Загрузка…</span>
+              <small id="push-when">сейчас · уведомление в приложении</small>
+            </div>
+          </div>
+        </button>
+      </div>
+      <div class="push-actions">
+        <button class="btn main" id="push-demo-btn" type="button">📲 Показать in‑app уведомление</button>
+        <button class="btn ghost" id="push-webpush-btn" type="button">🔔 Включить Web Push</button>
+      </div>
+      <div class="hint noise" id="push-hint">
+        <div class="hrow"><b>Почему одна бумага.</b> В сборке три облигации из избранного. У двух ОФЗ события нет, страница их скрывает. Остаётся Монополия.</div>
+        <div class="hrow"><b>Откуда уведомление.</b> Пуш приходит прямо в приложение Т‑Инвестиции — дословная цитата с e-disclosure.ru и тап на этот разбор. Никаких внешних мессенджеров. В этой сборке в файле раскрытий такого сообщения нет, поэтому пуш синтетический.</div>
+        <div class="hrow"><b>Что на экране.</b> Монополия собрана из кода выплаты API, не из центра раскрытия. Это не тот текст, который должен прийти настоящим пушем.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="screen on" id="screen-post">
+  <div class="topbar">
+    <div class="brand" style="display:flex;align-items:center;gap:8px"><span class="brand-mark" style="display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--acc);color:#111;font-weight:800;font-size:14px">Т</span>Т‑Инвестиции</div>
+    <nav class="noise"><span>Портфель</span><span>Каталог</span><b>Радар</b><span>Аналитика</span></nav>
+  </div>
+  <div class="subnav noise">
+    <span class="on">Личный сигнал</span>
+    <span>Мои бумаги</span>
+    <span>Избранное</span>
+  </div>
+  <div class="scenario-bar" id="scenario-bar" aria-label="Быстрый выбор сценария"></div>
+  <div class="wrap">
+    <main class="card" id="post">
+      <button class="back noise" id="back-push" type="button">← к пуш-сообщению</button>
+      <p class="opened-from" id="opened-from" hidden>Открыто из уведомления Радара</p>
+
+      <div class="signal-head noise">
+        <div class="signal-mark">Р</div>
+        <div>
+          <div class="name">Личный сигнал · не канал</div>
+          <div class="meta" id="when">—</div>
+        </div>
+      </div>
+
+      <div class="title-row">
+        <span class="badge red" id="level-badge">Важно</span>
+        <span class="pill" id="paper-pill"><strong>Бумага</strong></span>
+      </div>
+      <p class="moat-tag">Нет цитаты в документе — нет факта. Мы не пересказываем новость, мы проверяем её кодом и говорим, что она значит для ваших облигаций.</p>
+      <h1 id="title">—</h1>
+      <div class="proof-hero" id="proof-hero">
+        <span class="badge verified" id="verified-badge" title="Цитата найдена программой в тексте события. Без совпадения — нет сигнала.">✔ ПРОВЕРЕНО КОДОМ</span>
+        <span class="ph-sub" id="proof-hero-sub">Цитата найдена программой в тексте события. <strong>Нет цитаты — нет факта.</strong></span>
+      </div>
+      <p class="lead noise" id="lead">—</p>
+      <div class="meta-row noise">
+        <span class="pill" id="time-pill">Время API: —</span>
+        <span class="pill" id="scope-pill">Только тебе</span>
+      </div>
+
+      <div class="section" id="explain-what-block">
+        <h2>Что произошло</h2>
+        <p class="sec-help">Дословная цитата из текста события. Её нашёл и сверил код — не модель. Нет совпадения строки — нет сигнала.</p>
+        <p id="explain-what">—</p>
+        <div class="quote" id="quote">—</div>
+        <p class="muted noise" id="quote-meta"></p>
+      </div>
+
+      <div class="section" id="explain-cause-block" hidden>
+        <h2>Какая причина</h2>
+        <p class="sec-help">Только если совпали даты из API. Без догадок.</p>
+        <p id="explain-cause">—</p>
+      </div>
+
+      <div class="section" id="explain-dates-block" hidden>
+        <h2>Какие сроки важны</h2>
+        <p class="sec-help">Даты из T-Invest или из сообщения эмитента.</p>
+        <table class="facts" id="explain-dates"><tbody></tbody></table>
+      </div>
+
+      <div class="section" id="explain-context-block" hidden>
+        <h2>Что ещё важно в контексте</h2>
+        <p class="sec-help">Только подтверждённые факты. Если пусто — не выдумываем.</p>
+        <ul class="list" id="explain-context"></ul>
+      </div>
+
+      <div class="section noise" id="facts-section">
+        <h2>Факты</h2>
+        <p class="sec-help">Сухие поля из события и правил — без интерпретации модели.</p>
+        <table class="facts" id="facts"><tbody></tbody></table>
+      </div>
+
+      <div class="section" id="for-you-block">
+        <h2>Для тебя <span class="badge demo-data" id="demo-pos-badge" title="Сейчас работают синтетические данные. Для продакшена нужна интеграция с внутренним API Т‑Банка (портфель / биллинг) — около 2 недель. Бейдж снимается автоматически при живом источнике." hidden>ДЕМО-ДАННЫЕ · пример портфеля</span></h2>
+        <p class="sec-help">Штуки и доля — только из выгрузки портфеля. Если позиции нет, суммы не показываем.</p>
+        <p id="for-you">—</p>
+        <table class="facts noise" id="holder-facts"><tbody></tbody></table>
+        <p class="muted noise" id="for-you-meta"></p>
+      </div>
+
+      <div class="section" id="agent-block">
+        <h2>Что сделать дальше</h2>
+        <p class="sec-help">Без «покупай / продавай». Не ИИР.</p>
+        <p id="agent-summary">—</p>
+        <table class="facts noise" id="agent-facts"><tbody></tbody></table>
+        <ul class="list noise" id="agent-scenarios"></ul>
+      </div>
+
+      <div class="section noise" id="trust-block">
+        <h2>Почему этому можно верить</h2>
+        <p class="sec-help">Откуда факт (API банка ≠ текст ЦРКИ), нашлась ли цитата в исходном тексте программой, кто поставил важность (правила, не модель).</p>
+        <table class="facts" id="trust-facts"><tbody></tbody></table>
+      </div>
+
+      <div class="section" id="links-section">
+        <h2>Ссылки</h2>
+        <p class="sec-help">Откройте сами и сверьте. Доверие — через источник, не через красивый текст.</p>
+        <div class="links" id="links"></div>
+      </div>
+
+      <div class="section noise">
+        <h2>Чего не знаем</h2>
+        <p class="sec-help">Честный список пробелов. Лучше пустое, чем выдумка.</p>
+        <ul class="list" id="unknown"></ul>
+      </div>
+
+      <div class="section noise" id="llm-block">
+        <h2>Что уходит в модель</h2>
+        <p class="sec-help">Точный текст запроса. Скрывать нельзя — жюри и банк видят вход.</p>
+        <p class="muted" id="llm-meta"></p>
+        <div class="prompt-box" id="llm-prompt">—</div>
+        <p class="muted" style="margin-top:12px">Три готовых вопроса ассистенту. Клик копирует текст и открывает ассистента:</p>
+        <ul class="list" id="llm-suggestions" hidden></ul>
+        <div class="ask-list" id="ask-list"></div>
+      </div>
+
+      <div class="callout">
+        <p class="ai-hint">Не поняли, что это значит для вас? Можно обсудить с <b>AI-ботом</b> простыми словами — он объяснит и ответит на вопросы.</p>
+        <b class="noise">Дальше</b>
+        <p class="muted noise" style="margin:0">Дальше — страница этой бумаги в Т-Инвестициях. Заявку создаёте вы сами.</p>
+        <div class="actions">
+          <button class="btn main" id="open-bond" type="button">Открыть бумагу</button>
+          <button class="btn ghost" id="ask" type="button" title="Спросить AI-бота простыми словами" aria-label="Спросить AI-бота">🤖 Спросить AI-бота</button>
+          <button class="btn ghost noise" id="open-port" type="button">Портфель</button>
+        </div>
+      </div>
+
+      <div class="chips noise" id="chips"></div>
+      <p class="disc">Не ИИР. Решение всегда за тобой.</p>
+
+      <!-- ── граница: ↑ только тебе / ↓ всем держателям ── -->
+      <div class="privacy-split" id="privacy-split">
+        <div class="ps-band top">
+          <div class="lock-icon">🔒</div>
+          <div class="split-text"><strong>↑ Выше — только тебе.</strong> Позиции, суммы, доля портфеля и шаги — не видны никому, кроме тебя.</div>
+        </div>
+        <div class="ps-band bottom">
+          <div class="lock-icon">👥</div>
+          <div class="split-text"><strong>↓ Ниже — общее.</strong> Обсуждение видят все держатели бумаги. Без твоих сумм и позиций.</div>
+        </div>
+      </div>
+
+      <details class="hiw" id="how-it-works">
+        <summary>🔧 Как это работает <span style="color:var(--mute);font-weight:600;font-size:12px">MCP · логика · приватность</span><span class="chev">⌄</span></summary>
+        <p class="hiw-sub">Путь от события до карточки. Жёлтое — общий контур (одинаково для всех держателей). Синее — личный контур (только вы).</p>
+        <div class="hiw-flow">
+          <div class="fstep shared"><div class="ic">📡</div><div class="tx"><b>Событие эмитента</b>Боевой REST GetBondEvents: невыплата, техдефолт, рейтинг, сделка.<span class="ftag pub">ОБЩИЙ КОНТУР</span></div></div>
+          <div class="fstep shared"><div class="ic">🤖</div><div class="tx"><b>LLM предлагает цитату</b>Модель ищет в тексте фразу. Она не решает, что «важно», и не сочиняет факты.<span class="ftag pub">ОБЩИЙ КОНТУР</span></div></div>
+          <div class="fstep shared"><div class="ic">✅</div><div class="tx"><b>Код сверяет строку</b>Дословное совпадение с источником. Нет цитаты — нет факта, сигнала нет.<span class="ftag pub">ОБЩИЙ КОНТУР</span></div></div>
+          <div class="fstep shared"><div class="ic">🎚️</div><div class="tx"><b>Правила ставят уровень</b>D/TD = «Важно» (red). Фиксированные правила, не мнение модели.<span class="ftag pub">ОБЩИЙ КОНТУР</span></div></div>
+          <div class="crossline"><span>↓ в личный контур уходит только тикер и нейтральные факты ↓</span></div>
+          <div class="fstep private"><div class="ic">🔒</div><div class="tx"><b>MCP: портфель и избранное</b>invest_get_portfolio · invest_get_favorite_instruments. Штуки, суммы, доля — ваши.<span class="ftag priv">ЛИЧНЫЙ КОНТУР</span></div></div>
+          <div class="fstep private"><div class="ic">🎯</div><div class="tx"><b>Личный слой «Для тебя»</b>Считается на ваших данных. Позиции и суммы не попадают в общий контур и в тред.<span class="ftag priv">ЛИЧНЫЙ КОНТУР</span></div></div>
+        </div>
+        <p class="hiw-sub" style="margin-top:12px"><b style="color:var(--ink)">MCP-инструменты:</b> <code style="color:#9cc7ff">check_issuer</code> · <code style="color:#9cc7ff">invest_get_portfolio</code> · <code style="color:#9cc7ff">invest_get_favorite_instruments</code>. Живой вызов — <code style="color:#9cc7ff">GET /api/mcp?issuer=МГКЛ</code>.</p>
+        <div class="mcp-live" id="mcp-live">
+          <button class="btn main" id="mcp-run" type="button">▶ Проверить этого эмитента через MCP</button>
+          <p class="muted" id="mcp-status" style="margin-top:8px">Живой вызов инструмента check_issuer → GET /api/mcp?issuer=…</p>
+          <pre class="mcp-out" id="mcp-out" hidden></pre>
+        </div>
+        <p class="hiw-sub" style="margin-top:10px"><b style="color:var(--ink)">Почему обычный ChatGPT так не умеет:</b> у него нет вашего портфеля (MCP банка) и нет проверки цитаты кодом. Он пересказывает — мы проверяем строку и отделяем личное от общего.</p>
+        <div class="bizwrap" aria-label="Ценность для банка">
+          <div class="biz"><div class="num">92%</div><div class="txt"><b>спрос.</b> Опрос АВО (n=708): нужны сигналы о событиях эмитента.</div></div>
+          <div class="biz"><div class="num">7</div><div class="txt"><b>голосов кастдева</b> (4 живых + 3 публичных кейса) подтверждают боль «узнал последним».</div></div>
+          <div class="biz"><div class="num">→</div><div class="txt"><b>для банка:</b> доверие к ИИ-советам → конверсия в целевые действия → меньше оттока. Держатель предупреждён, а не уходит после дефолта.</div></div>
+        </div>
+      </details>
+
+      <details class="callout" id="thread-fold">
+        <summary><span id="thread-title">Общие комментарии (демо)</span></summary>
+        <p class="muted" id="thread-sub" style="margin-top:8px">—</p>
+        <p class="muted" id="thread-meta">—</p>
+        <p class="muted" id="thread-privacy">—</p>
+        <form class="cinput" id="comment-form">
+          <div class="ava">В</div>
+          <input id="comment-body" maxlength="500" placeholder="Комментарий сохранится в базе" required>
+          <button class="btn ghost" type="submit">Отправить</button>
+        </form>
+        <div class="comments" id="thread-comments"></div>
+      </details>
+    </main>
+
+    <aside class="side noise">
+      <div class="card">
+        <b>Личный сигнал, не канал</b>
+        <p class="sub"><strong>Что.</strong> Разбор под твои бумаги (Избранное / портфель).</p>
+        <p class="sub"><strong>Зачем.</strong> Не искать своё в ленте «для всех».</p>
+        <p class="sub"><strong>Общее.</strong> Только комментарии внизу — без сумм.</p>
+      </div>
+      <div class="card">
+        <b>Конвейер</b>
+        <p class="sub">Прогон: python run.py watch. События — боевой GetBondEvents. Портфель и избранное — боевой MCP. В браузере токена нет.</p>
+        <p class="sub">Журнал и комментарии — Postgres. Пуш на экране — макет. Доставка — уведомление внутри приложения (Web Push / in‑app баннер), без внешних мессенджеров. В этой сборке сообщения центра раскрытия нет.</p>
+      </div>
+      <div class="card">
+        <b>Журнал сигналов</b>
+        <table class="facts" id="my-signals"><tbody></tbody></table>
+        <p class="sub" id="my-signals-note">—</p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+<div class="net-pill" id="net-pill" role="status" aria-live="polite"><span class="dot"></span><span id="net-pill-text">офлайн · сохранённый снимок</span></div>
+<script src="fallback_cards.js"></script>
+<script>
+(function(){
+"use strict";
+var posts=[], cur=0;
+var LEVEL={red:"Важно",yellow:"Внимание",info:"К сведению"};
+function $(s){return document.querySelector(s)}
+function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},2200)}
+function haptic(ms){try{if(navigator.vibrate)navigator.vibrate(ms||8);}catch(e){}}
+function setNet(state){
+  var p=$("#net-pill");if(!p)return;var txt=$("#net-pill-text");
+  if(state==="online"){p.classList.remove("show","cache","off");return;}
+  p.classList.add("show");p.classList.remove("cache","off");
+  if(state==="cache"){p.classList.add("cache");if(txt)txt.textContent="офлайн · сохранённый снимок";}
+  else{p.classList.add("off");if(txt)txt.textContent="офлайн · встроенный сценарий";}
+}
+// ripple + лёгкая «вибро-отдача» на тап — вау-механика уровня приложения банка
+document.addEventListener("pointerdown",function(e){
+  var t=e.target; if(!t||!t.closest)return;
+  var b=t.closest(".btn,.scenario,.push-card,.picker button,.ask-item,.hiw summary");
+  if(!b)return;
+  haptic(8);
+  try{
+    var r=b.getBoundingClientRect();var d=Math.max(r.width,r.height);
+    var s=document.createElement("span");s.className="ripple";
+    s.style.width=s.style.height=d+"px";
+    s.style.left=(e.clientX-r.left-d/2)+"px";
+    s.style.top=(e.clientY-r.top-d/2)+"px";
+    b.appendChild(s);setTimeout(function(){try{s.remove()}catch(x){}},520);
+  }catch(x){}
+},{passive:true});
+
+// три идеальных сценария — клик в один тап, без промпта
+var SCENARIOS=[
+  {n:"1",t:"Дефолт по моей бумаге",s:"что случилось и что проверить",match:function(c){return c.event_type==="technical_default"&&c.ticker==="MONO1P6";}},
+  {n:"2",t:"Не выплатили купон",s:"сроки, сумма, следующий шаг",match:function(c){return c.event_type==="payment_default";}},
+  {n:"3",t:"Снизили рейтинг",s:"что это значит для бумаги",match:function(c){return c.event_type==="rating_action";}}
+];
+function buildScenarios(){
+  var bar=$("#scenario-bar");if(!bar)return;
+  var list=pickList();bar.textContent="";
+  SCENARIOS.forEach(function(sc){
+    var idx=-1;
+    for(var i=0;i<list.length;i++){if(sc.match(list[i])){idx=i;break;}}
+    if(idx<0)return;
+    var b=document.createElement("button");b.type="button";
+    b.className="scenario"+(idx===cur?" on":"");
+    b.dataset.idx=String(idx);
+    var n=document.createElement("div");n.className="n";n.textContent=sc.n;
+    var t=document.createElement("div");t.className="t";t.textContent=sc.t;
+    var s=document.createElement("div");s.className="s";s.textContent=sc.s;
+    b.appendChild(n);b.appendChild(t);b.appendChild(s);
+    b.onclick=function(){selectScenario(idx);};
+    bar.appendChild(b);
+  });
+  bar.style.display=bar.children.length?"":"none";
+}
+function selectScenario(idx){
+  cur=idx;
+  document.querySelectorAll("#scenario-bar .scenario").forEach(function(x){x.classList.toggle("on",+x.dataset.idx===idx)});
+  haptic(12);paintPush();paintPost();show("screen-post");
+  try{window.scrollTo({top:0,behavior:"smooth"})}catch(e){window.scrollTo(0,0)}
+}
+
+function fmtDate(s){
+  if(!s)return"";
+  var m=/^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}):(\d{2})(?::\d{2})?(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?)?/.exec(String(s).trim());
+  if(!m)return String(s);
+  var d=m[3]+"."+m[2]+"."+m[1];
+  if(m[4]==null)return d;
+  var h=+m[4], mi=+m[5], tz=m[6];
+  if(tz){
+    try{
+      var iso=String(s).trim().replace(" ","T");
+      if(/Z$/.test(iso))iso=iso.slice(0,-1)+"+00:00";
+      var dt=new Date(iso);
+      if(!isNaN(dt.getTime())){
+        var parts=new Intl.DateTimeFormat("ru-RU",{timeZone:"Europe/Moscow",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(dt);
+        var get=function(t){for(var i=0;i<parts.length;i++)if(parts[i].type===t)return parts[i].value;return""};
+        return get("day")+"."+get("month")+"."+get("year")+" "+get("hour")+":"+get("minute");
+      }
+    }catch(e){}
+  }
+  return d+" "+(h<10?"0"+h:h)+":"+(mi<10?"0"+mi:mi);
+}
+function aliceUrl(prompt){
+  return "https://ya.ru/alice?alice_deeplink="+encodeURIComponent(JSON.stringify({text:prompt||""}));
+}
+function copyText(t){
+  if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t);
+  return Promise.reject();
+}
+function show(id){
+  var prev=document.querySelector(".screen.on");
+  var changing=!prev||prev.id!==id;
+  document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("on",s.id===id)});
+  // Скролл наверх только при смене экрана вне гида. В DEMO гид сам мягко подводит цель — scrollTo(0,0) дёргает.
+  if(changing && !demoActive) window.scrollTo({top:0,left:0,behavior:"auto"});
+  return changing;
+}
+function affecting(){
+  return posts.filter(function(c){return c.affects!==false && c.verified && c.level!=="info" && c.event_type && c.event_type!=="none"});
+}
+function pickList(){
+  var list=affecting();
+  return list.length?list:posts.filter(function(c){return c.event_type&&c.event_type!=="none"});
+}
+function current(){return pickList()[cur]||posts[0]}
+function mySignalsSummary(){
+  var list=pickList();
+  var total=list.length;
+  var red=list.filter(function(c){return c.level==="red"}).length;
+  var yellow=list.filter(function(c){return c.level==="yellow"}).length;
+  var accepted=list.filter(function(c){return c.verified}).length;
+  return {
+    total:total,accepted:accepted,red:red,yellow:yellow,
+    false_alarms:Math.max(total-accepted,0),
+    quality:total?Math.round(accepted/total*100)+"% с проверенной цитатой":"—"
+  };
+}
+function fillList(id, items){
+  var ul=$(id); if(!ul) return;
+  ul.textContent="";
+  if(!items||!items.length){
+    ul.classList.add("empty");
+    ul.textContent="Нет данных";
+    return;
+  }
+  ul.classList.remove("empty");
+  items.forEach(function(u){
+    var li=document.createElement("li");
+    li.textContent=u;
+    ul.appendChild(li);
+  });
+}
+function fillFacts(id, items){
+  var tb=$(id).querySelector("tbody");tb.textContent="";
+  (items||[]).forEach(function(f){
+    var tr=document.createElement("tr");
+    var th=document.createElement("th");th.textContent=f.k||"";
+    var td=document.createElement("td");td.textContent=f.v||"";
+    tr.appendChild(th);tr.appendChild(td);tb.appendChild(tr);
+  });
+}
+function chip(label, url){
+  var a=document.createElement("a");a.className="chip";a.href=url||"#";a.target="_blank";a.rel="noopener";
+  var dot=document.createElement("div");dot.className="dot";dot.textContent="$";
+  var t=document.createElement("div");
+  t.appendChild(Object.assign(document.createElement("b"),{textContent:label}));
+  a.appendChild(dot);a.appendChild(t);return a;
+}
+function assistantButton(label, prompt){
+  var b=document.createElement("button");b.type="button";b.className="ask-item";b.textContent=label;
+  b.title=prompt;
+  b.onclick=function(){
+    copyText(prompt).then(function(){toast("Вопрос скопирован")}).catch(function(){});
+    window.open(aliceUrl(prompt),"_blank","noopener");
+  };
+  return b;
+}
+function paintPush(){
+  var c=current();
+  if(!c){
+    $("#push-title").textContent="Т‑Инвестиции · Радар";
+    $("#push-body").textContent="В позициях облигаций нет. Как только появится событие по избранному — придёт пуш.";
+    $("#push-when").textContent="сейчас · уведомление в приложении";
+    return;
+  }
+  $("#push-title").textContent=c.push_title||("Т‑Инвестиции · $"+(c.ticker||"BOND"));
+  $("#push-body").textContent=c.push_body||((c.headline||c.what_happened||"")+" Открыть разбор.");
+  $("#push-when").textContent="сейчас · "+(fmtDate(c.source_date)||"время API");
+}
+var ASK_LABELS=[
+  "1. Объясни, что случилось",
+  "2. Какие сроки смотреть",
+  "3. Что ещё проверить официально"
+];
+function paintPost(){
+  var c=current();if(!c)return;
+  var when=fmtDate(c.source_date)||"—";
+  $("#when").textContent=when+" · только тебе · Избранное / портфель";
+  $("#time-pill").innerHTML="<strong>Время API</strong>&nbsp;"+when;
+  $("#paper-pill").innerHTML="<strong>"+(c.ticker||"BOND")+"</strong>&nbsp;"+(c.instrument_name||c.issuer_name||"");
+  var lvl=c.level||"info";
+  var badge=$("#level-badge");
+  badge.className="badge "+lvl;
+  badge.textContent=LEVEL[lvl]||lvl;
+  // verified badge — ключевой ров: цитата проверена кодом
+  var vbadge=$("#verified-badge");
+  if(vbadge){
+    if(c.verified){
+      vbadge.className="badge verified";
+      vbadge.textContent="✔ ПРОВЕРЕНО КОДОМ";
+      vbadge.title="Цитата найдена программой в тексте события. Без совпадения строки — сигнала нет. «Нет цитаты — нет факта.»";
+    } else {
+      vbadge.className="badge unverified";
+      vbadge.textContent="⚠ НЕ ПРОВЕРЕНО";
+      vbadge.title="Цитата не подтверждена программой. Сигнал на основе правил, без сверки с текстом.";
+    }
+  }
+  var ph=$("#proof-hero");
+  if(ph){ if(c.verified){ ph.classList.remove("warn"); } else { ph.classList.add("warn"); } }
+  $("#title").textContent=c.headline||("Событие: "+(c.instrument_name||c.issuer_name));
+  $("#lead").textContent=c.what_happened||c.headline||"";
+  var ex=c.explain||{};
+  var explainWhat=ex.what||c.what_happened||"";
+  $("#explain-what").textContent=explainWhat;
+  var qb=$("#quote"); if(qb){qb.textContent=c.quote?("«"+c.quote+"»"):"";}
+  $("#quote-meta").textContent=(c.source_url||"").indexOf("tinvest://candle/")===0
+    ?"Фраза с двумя ценами закрытия и процентом. Программа сверила её с текстом свечей T-Invest. Это не сообщение центра раскрытия."
+    :(c.verified
+    ?"Цитату нашла программа в тексте события (совпадение строки). Важность — фиксированные правила: коды невыплаты D/TD = красный/Важно. Не догадка модели."
+    :"Без совпадения цитаты в тексте события сигнала не было бы. Смотри исходный документ.");
+  var cause=ex.cause||"";
+  $("#explain-cause").textContent=cause;
+  $("#explain-cause-block").hidden=!cause;
+  fillFacts("#explain-dates", ex.dates||[]);
+  $("#explain-dates-block").hidden=!(ex.dates&&ex.dates.length);
+  fillList("#explain-context", ex.context||[]);
+  $("#explain-context-block").hidden=!(ex.context&&ex.context.length);
+
+  var fy=c.for_you||c.position_text||"";
+  $("#for-you").textContent=fy;
+  var hp=c.holder_position||{};
+  var isDemo=hp.position_source==="demo"||hp.demo===true;
+  var srcLabel=isDemo?"демо-портфель (пример)":(hp.position_source==="rest"?"портфель REST":(hp.position_source==="mcp"?"портфель MCP":"выгрузка"));
+  var demoBadge=$("#demo-pos-badge");
+  if(demoBadge) demoBadge.hidden=!(isDemo&&(hp.in_portfolio||hp.in_favorites));
+  var holderRows=[];
+  if(hp.in_portfolio){
+    holderRows.push({k:"Источник",v:srcLabel});
+    if(hp.qty!=null) holderRows.push({k:"В портфеле",v:hp.qty+" шт"});
+    if(hp.notional_rub!=null) holderRows.push({k:"Стоимость",v:String(hp.notional_rub)+" ₽"});
+    if(hp.portfolio_share_pct!=null) holderRows.push({k:"Доля в портфеле",v:String(hp.portfolio_share_pct)+"%"});
+    if(hp.next_coupon_rub) holderRows.push({k:"Ближайший купон",v:"≈ "+hp.next_coupon_rub+" ₽"});
+  } else if(hp.in_favorites){
+    holderRows.push({k:"Источник",v:srcLabel});
+    holderRows.push({k:"Где бумага",v:"В избранном"});
+    holderRows.push({k:"Позиция",v:"Нет. Доля портфеля не считается"});
+    if(hp.portfolio_total_rub!=null) holderRows.push({k:"Оценка счетов, ₽",v:String(hp.portfolio_total_rub)});
+    if(hp.last_price||c.last_price) holderRows.push({k:"Последняя цена",v:hp.last_price||c.last_price});
+  } else {
+    holderRows.push({k:"Позиция",v:"Нет в портфеле и в избранном. Суммы не показываем"});
+  }
+  fillFacts("#holder-facts", holderRows);
+  if(hp.in_portfolio){
+    $("#for-you-meta").textContent=(isDemo?"Это демонстрационный пример портфеля, не ваш реальный счёт. ":"")+"Цифры позиции из выгрузки («"+srcLabel+"»). Важность — правила, не модель.";
+  } else if(hp.in_favorites){
+    $("#for-you-meta").textContent=(isDemo?"Демонстрационный пример. ":"")+"Бумага в избранном ("+srcLabel+"). Позиции нет — выдуманные штуки и суммы не рисуем. Важность — правила.";
+  } else if(c.for_you_source==="llm"){
+    $("#for-you-meta").textContent="Текст блока собрала модель по фактам. Важность — правила (D/TD = Важно), не модель.";
+  } else {
+    $("#for-you-meta").textContent="Текст блока — правила / расчёт. Важность — правила.";
+  }
+
+  var aa=c.agent_assessment||{};
+  var step=ex.next_step||aa.next_step||aa.first_step||aa.summary||"";
+  $("#agent-summary").textContent=step;
+  $("#agent-block").hidden=!step;
+  var quoteBox=$("#quote");
+  if(quoteBox){
+    var quoteSec=quoteBox.closest(".section");
+    if(quoteSec) quoteSec.hidden=!c.quote;
+  }
+  $("#for-you-block").hidden=!fy;
+  fillFacts("#agent-facts",[
+    aa.first_step?{k:"Сейчас проверить",v:aa.first_step}:null,
+    aa.next_step?{k:"Потом сделать",v:aa.next_step}:null,
+    aa.watchlist?{k:"Ждать / следить",v:aa.watchlist}:null,
+    aa.position_context?{k:"Контекст позиции",v:aa.position_context}:null,
+    (aa.unknowns&&aa.unknowns[0])?{k:"Неясно",v:aa.unknowns.join("; ")}:null
+  ].filter(Boolean));
+  fillList("#agent-scenarios", aa.scenarios||[]);
+
+  var tr=c.trust_report||{};
+  fillFacts("#trust-facts",[
+    tr.source_type?{k:"Источник",v:tr.source_type}:null,
+    {k:"Цитата",v:tr.quote_checked?"найдена программой в тексте события":"не подтверждена"},
+    tr.evidence_count!=null?{k:"Фактов",v:String(tr.evidence_count)}:null,
+    {k:"Важность",v:"фиксированные правила (D/TD = Важно), не модель"},
+    tr.limitations?{k:"Лимит",v:tr.limitations}:null
+  ].filter(Boolean));
+
+  fillList("#unknown", (c.unknown||[]).slice(0,4));
+  var facts=(c.post_facts||[]).map(function(f){
+    var k=f.k||"", v=f.v||"";
+    if(/дата|время|когда/i.test(k)) v=fmtDate(v)||v;
+    return {k:k,v:v};
+  });
+  fillFacts("#facts", facts);
+
+  var links=$("#links");links.textContent="";
+  (c.post_links||[]).forEach(function(L){
+    var a=document.createElement("a");a.href=L.url||"#";a.target="_blank";a.rel="noopener";
+    a.appendChild(document.createTextNode(L.label||L.url||"ссылка"));
+    if(L.why){var s=document.createElement("span");s.textContent=L.why;a.appendChild(s)}
+    links.appendChild(a);
+  });
+  if(!(c.post_links||[]).length){
+    links.innerHTML='<span class="muted">Ссылок нет</span>';
+  }
+
+  var chips=$("#chips");chips.textContent="";
+  chips.appendChild(chip(c.instrument_name||c.ticker||"Бумага", c.instrument_url));
+
+  var prompt=c.assistant_prompt||"";
+  $("#llm-prompt").textContent=prompt||"Промпт для этого кейса не собран.";
+  $("#llm-meta").textContent=prompt?"Точный текст запроса в модель. Кнопка копирует и открывает ассистента.":"";
+  $("#ask").onclick=function(){
+    copyText(prompt).then(function(){toast("Промпт скопирован")}).catch(function(){});
+    window.open(aliceUrl(prompt),"_blank","noopener");
+  };
+  var askList=$("#ask-list");askList.textContent="";
+  (c.assistant_suggestions||[]).forEach(function(q,i){
+    askList.appendChild(assistantButton(ASK_LABELS[i]||("Вопрос "+(i+1)), q));
+  });
+
+  $("#open-bond").onclick=function(){window.open(c.instrument_url||"#","_blank","noopener")};
+  $("#open-port").onclick=function(){window.open("https://www.tbank.ru/invest/portfolio/","_blank","noopener")};
+
+  var ms=(c.my_signals&&c.my_signals.total!=null)?c.my_signals:mySignalsSummary();
+  var srcDash=ms.position_source==="rest"?"портфель REST":(ms.position_source==="mcp"?"портфель MCP":"");
+  fillFacts("#my-signals",[
+    srcDash?{k:"Источник",v:srcDash}:null,
+    ms.bonds_n!=null?{k:"Облигаций в позициях",v:String(ms.bonds_n)}:null,
+    ms.favorites_bonds_n!=null?{k:"Облигаций в избранном",v:String(ms.favorites_bonds_n)}:null,
+    ms.portfolio_total_rub!=null?{k:"Оценка счетов, ₽",v:String(ms.portfolio_total_rub)}:null,
+    ms.total!=null?{k:"Карточек в сборке",v:String(ms.total)}:null,
+    ms.accepted!=null?{k:"С цитатой",v:String(ms.accepted)}:null,
+    ms.red!=null?{k:"Red",v:String(ms.red)}:null,
+    ms.yellow!=null?{k:"Yellow",v:String(ms.yellow)}:null,
+    ms.false_alarms!=null?{k:"Ложных",v:String(ms.false_alarms)}:null,
+    ms.last_outcome?{k:"Последний прогон",v:ms.last_outcome==="nothing_new"?"нового нет":(ms.last_outcome==="baseline"?"первый снимок":"есть изменение")}:null,
+    ms.store?{k:"База",v:ms.store==="postgres"?"Postgres":"SQLite"}:null
+  ].filter(Boolean));
+  $("#my-signals-note").textContent=(ms.quality||"")+(ms.note?(" · "+ms.note):"");
+
+  var th=c.event_thread||{};
+  $("#thread-title").textContent=th.title||"Общее обсуждение";
+  $("#thread-sub").textContent=th.subtitle||"Единственная общая часть. Разбор выше — только твой.";
+  $("#thread-meta").textContent=th.comments_hint||(th.demo?"Демо-комментарии. Не живой тред.":"");
+  $("#thread-privacy").textContent=th.privacy||"Позиции и суммы в комментарии не попадают.";
+  loadComments(c);
+}
+
+function renderComments(list){
+  var tc=$("#thread-comments");
+  if(!tc) return;
+  tc.textContent="";
+  if(!list.length){
+    var empty=document.createElement("p");
+    empty.className="muted";
+    empty.textContent="Пока пусто. Отправленный комментарий пишется в базу и остаётся после обновления страницы.";
+    tc.appendChild(empty);
+    return;
+  }
+  list.forEach(function(item){
+    var text=typeof item==="string"?item:(item.body||"");
+    var author=typeof item==="string"?"Держатель":(item.author||"Вы");
+    var row=document.createElement("div");row.className="comment";
+    var av=document.createElement("div");av.className="ava";av.textContent=(author||"В").slice(0,1);
+    var bub=document.createElement("div");bub.className="bubble";
+    var b=document.createElement("b");b.textContent=author;
+    bub.appendChild(b);
+    bub.appendChild(document.createTextNode(text));
+    if(item&&item.created_at){
+      var t=document.createElement("div");t.className="muted";t.textContent=item.created_at;
+      bub.appendChild(t);
+    }
+    row.appendChild(av);row.appendChild(bub);tc.appendChild(row);
+  });
+}
+function loadComments(c){
+  var key=((c.event_thread||{}).thread_key)||c.ticker||"card";
+  var form=$("#comment-form");
+  if(form) form.dataset.thread=key;
+  fetch("/api/comments?thread="+encodeURIComponent(key))
+    .then(function(r){return r.json()})
+    .then(function(data){renderComments(data.comments||[])})
+    .catch(function(){var local=[];try{local=JSON.parse(localStorage.getItem("radar_comments_"+key)||"[]")||[]}catch(e){}renderComments(local);});
+}
+var commentFormBound=false;
+function bindCommentForm(){
+  if(commentFormBound) return;
+  var form=$("#comment-form");
+  if(!form) return;
+  commentFormBound=true;
+  form.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var body=$("#comment-body").value.trim();
+    var key=form.dataset.thread||"";
+    if(!body||!key) return;
+    fetch("/api/comments", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({thread_key:key, author:"Вы", body:body})
+    }).then(function(r){return r.json()}).then(function(){
+      $("#comment-body").value="";
+      loadComments(current());
+    }).catch(function(){
+      var key2=form.dataset.thread||"";
+      var arr=[];try{arr=JSON.parse(localStorage.getItem("radar_comments_"+key2)||"[]")||[]}catch(e){}
+      arr.push({author:"Вы",body:body,created_at:new Date().toLocaleString("ru-RU")});
+      try{localStorage.setItem("radar_comments_"+key2,JSON.stringify(arr))}catch(e){}
+      $("#comment-body").value="";renderComments(arr);toast("Сохранено локально (офлайн-демо)");
+    });
+  });
+}
+bindCommentForm();
+
+// ── in-app уведомление + Web Push (пуш из приложения, без мессенджеров) ──
+var bannerTimer=null;
+function showInAppBanner(c){
+  c=c||current();
+  var b=$("#inapp-banner"); if(!b)return;
+  var title=(c&&(c.push_title||("Т‑Инвестиции · $"+(c.ticker||"BOND"))))||"Т‑Инвестиции · Радар";
+  var body=(c&&(c.push_body||c.headline||c.what_happened))||"Новое событие по вашей бумаге. Откройте разбор.";
+  var tEl=$("#ia-title"), bEl=$("#ia-text");
+  if(tEl)tEl.textContent=title;
+  if(bEl)bEl.textContent=body;
+  b.classList.add("show");
+  haptic(12);
+  clearTimeout(bannerTimer);
+  bannerTimer=setTimeout(function(){b.classList.remove("show")},7000);
+}
+function hideInAppBanner(){var b=$("#inapp-banner");if(b)b.classList.remove("show")}
+function openFromBanner(){hideInAppBanner();paintPost();show("screen-post")}
+
+// ── MCP live: реальный вызов инструмента check_issuer через /api/mcp ──
+function runMcpLive(){
+  var c=current();
+  var issuer=(c&&(c.issuer_name||c.ticker))||"МГКЛ";
+  var status=$("#mcp-status"), out=$("#mcp-out");
+  if(status)status.textContent="Вызов check_issuer для «"+issuer+"»…";
+  fetch("/api/mcp?issuer="+encodeURIComponent(issuer))
+    .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
+    .then(function(d){
+      if(status)status.textContent="Ответ MCP: "+(d.server||"radar-emitenta")+" · protocol "+(d.protocol||"")+" · событий: "+d.total+" (red "+(d.red||0)+", yellow "+(d.yellow||0)+", с цитатой "+(d.verified||0)+")";
+      if(out){out.hidden=false;out.textContent=JSON.stringify(d,null,2);}
+    })
+    .catch(function(e){
+      if(status)status.textContent="MCP недоступен офлайн ("+e.message+"). Карточки из кэша всё равно работают — сигнал не теряется.";
+      if(out)out.hidden=true;
+    });
+}
+
+function bindDemoTools(){
+  var m=$("#mcp-run"); if(m)m.onclick=runMcpLive;
+  var pd=$("#push-demo-btn"); if(pd)pd.onclick=function(){showInAppBanner()};
+  var pw=$("#push-webpush-btn"); if(pw)pw.onclick=function(){
+    if(!("Notification" in window)){toast("Web Push не поддерживается — показываем in‑app баннер");showInAppBanner();return;}
+    try{
+      Notification.requestPermission().then(function(p){
+        if(p==="granted"){
+          var tt=$("#push-title"), bb=$("#push-body");
+          try{new Notification((tt&&tt.textContent)||"Т‑Инвестиции · Радар",{body:(bb&&bb.textContent)||"Новое событие по бумаге",icon:"icon-192.png"});}catch(e){}
+          toast("Системное уведомление отправлено");
+        }else{toast("Разрешение не выдано — показываем in‑app баннер");showInAppBanner();}
+      },function(){toast("Разрешение не выдано — показываем in‑app баннер");showInAppBanner();});
+    }catch(e){showInAppBanner();}
+  };
+  var b=$("#inapp-banner");
+  if(b){
+    b.addEventListener("click",function(ev){
+      if(ev.target&&ev.target.id==="ia-close"){hideInAppBanner();return;}
+      openFromBanner();
+    });
+  }
+  var x=$("#ia-close"); if(x)x.onclick=function(ev){if(ev)ev.stopPropagation();hideInAppBanner()};
+}
+bindDemoTools();
+
+var demoStep=0, demoActive=false;
+var demoSteps=[
+  {title:"Уведомление в приложении",text:"Пуш приходит прямо в приложение Т‑Инвестиции (in‑app баннер или Web Push), тап открывает этот разбор. На экране — тот же текст, чтобы зал видел уведомление без вашего телефона.",screen:"screen-push",hl:"#push-phone",auto:false},
+  {title:"Открыть разбор",text:"Нажми пуш-сообщение → личный разбор. Это не канал и не пост для ленты.",screen:"screen-push",hl:"#push-card",auto:"push"},
+  {title:"Цитата из события",text:"Дословная фраза из текста события. Её ищет программа (совпадение строки). Без совпадения сигнала нет. ИИ цитату не сочиняет.",screen:"screen-post",hl:"#quote",auto:false},
+  {title:"Масштаб для тебя",text:"Штуки, сумма и доля — только если бумага есть в портфеле (снимок MCP или REST, если MCP не ответил). В избранном без позиции суммы не рисуем.",screen:"screen-post",hl:"#for-you-block",auto:false},
+  {title:"Шаги агента",text:"Сейчас проверить → потом сделать → ждать/следить. Не совет «продай» и не ИИР.",screen:"screen-post",hl:"#agent-block",auto:false},
+  {title:"Живой MCP",text:"Здесь открыт блок «Как это работает». Нажми «Проверить через MCP» — это реальный вызов инструмента check_issuer, ответ приходит из /api/mcp.",screen:"screen-post",hl:"#mcp-live",auto:false},
+  {title:"Текст в модель",text:"Точный запрос, который уходит в LLM. Банку и жюри видно вход целиком. Скрывать нельзя.",screen:"screen-post",hl:"#llm-block",auto:false},
+  {title:"Дальше в приложении",text:"Открыть карточку бумаги и сверить дату выплаты. Решение всегда за тобой. Не ИИР.",screen:"screen-post",hl:"#open-bond",auto:false}
+];
+function clearHL(){document.querySelectorAll(".hl-pulse").forEach(function(n){n.classList.remove("hl-pulse")})}
+function preferCase(tickers){
+  var list=pickList();
+  for(var t=0;t<tickers.length;t++){
+    for(var i=0;i<list.length;i++){
+      if(String(list[i].ticker||"").toUpperCase().indexOf(tickers[t])>=0){cur=i;return}
+    }
+  }
+}
+function centerCoach(){
+  var box=$("#coach");
+  // CSS: left 50% / top 42% / translate(-50%,-50%) — плашка всегда по центру экрана
+  box.style.left="";
+  box.style.top="";
+  box.style.transform="";
+}
+function softRevealTarget(el){
+  if(!el) return false;
+  var r=el.getBoundingClientRect();
+  var vh=window.innerHeight, bar=48, pad=20;
+  // Цель видна в «окне» под/над центрированной плашкой — не трогаем скролл
+  if(r.top>=bar+pad && r.bottom<=vh-pad) return false;
+  try{el.scrollIntoView({behavior:"smooth",block:"nearest",inline:"nearest"})}catch(e){}
+  return true;
+}
+function hideCoachUi(){
+  clearHL();
+  var box=$("#coach");
+  var scrim=$("#coach-scrim");
+  box.classList.remove("on","fresh");
+  box.style.left="";box.style.top="";box.style.transform="";
+  if(scrim){scrim.classList.remove("on");scrim.hidden=true}
+  document.body.classList.remove("coach-open");
+}
+function paintCoach(){
+  var box=$("#coach");
+  var scrim=$("#coach-scrim");
+  if(!demoActive){hideCoachUi();return}
+  var s=demoSteps[demoStep];
+  if(!s){stopDemo();return}
+  var wasOn=box.classList.contains("on");
+  document.body.classList.add("coach-open");
+  if(scrim){scrim.hidden=false;scrim.classList.add("on")}
+  $("#coach-title").textContent=s.title;
+  $("#coach-text").textContent=s.text;
+  $("#coach-n").textContent=(demoStep+1)+" / "+demoSteps.length;
+  $("#coach-go").textContent=demoStep===demoSteps.length-1?"Готово":"Дальше";
+
+  var prev=document.querySelector(".screen.on");
+  var screenChanged=!prev||prev.id!==s.screen;
+  show(s.screen);
+  // Перерисовка контента только при смене экрана — иначе «перезагрузка» на каждом Далее
+  if(screenChanged){
+    if(s.screen==="screen-post") paintPost();
+    if(s.screen==="screen-push") paintPush();
+  }
+
+  clearHL();
+  var el=s.hl?document.querySelector(s.hl):null;
+  if(el){var det=(el.closest&&el.closest("details"));if(det)det.open=true;}
+  if(el) el.classList.add("hl-pulse");
+
+  box.classList.add("on");
+  box.classList.toggle("fresh", !wasOn);
+  centerCoach();
+  // Плашка по центру; цель лишь мягко доводим в кадр (без scrollTo(0,0))
+  softRevealTarget(el);
+}
+function startDemo(){
+  preferCase(["МОНОПОЛ","RU000A10C5Z7","ОФЗ"]);
+  demoActive=true;demoStep=0;
+  buildScenarios();
+  paintPush();paintPost();
+  show("screen-push");
+  paintCoach();
+}
+function stopDemo(){
+  demoActive=false;demoStep=0;
+  hideCoachUi();
+}
+function nextDemo(){
+  if(demoStep>=demoSteps.length-1){stopDemo();toast("Гид выключен");return}
+  demoStep++;
+  paintCoach();
+}
+function boot(list){
+  posts=(list||[]).filter(function(c){return c.event_type&&c.event_type!=="none"});
+  posts.forEach(function(c){
+    if(typeof c.affects!=="boolean"){
+      c.affects=!!(c.verified&&(c.level==="red"||c.level==="yellow"));
+    }
+  });
+  cur=0;
+  preferCase(["МОНОПОЛ","RU000A10C5Z7","ОФЗ"]);
+  buildScenarios();
+  paintPush();paintPost();
+  $("#push-card").onclick=function(){
+    if(demoActive&&demoSteps[demoStep]&&demoSteps[demoStep].auto==="push"){
+      demoStep++;
+      paintCoach();
+      return;
+    }
+    paintPost();show("screen-post");
+  };
+  $("#back-push").onclick=function(){show("screen-push")};
+  $("#demo-start").onclick=startDemo;
+  $("#coach-go").onclick=nextDemo;
+  $("#coach-skip").onclick=stopDemo;
+  var q=new URLSearchParams(location.search);
+  if(q.get("demo")==="1"||q.get("demo")==="true") document.body.classList.add("show-extra");
+  var openKey=(q.get("open")||"").trim();
+  var opened=false;
+  if(openKey){
+    var list=pickList();
+    var key=openKey.toUpperCase();
+    for(var i=0;i<list.length;i++){
+      var blob=((list[i].ticker||"")+" "+(list[i].instrument_name||"")+" "+(list[i].issuer_name||"")).toUpperCase();
+      if(blob.indexOf(key)>=0){
+        cur=i;
+        opened=true;
+        break;
+      }
+    }
+    if(opened){
+      buildScenarios();
+      paintPost();
+      show("screen-post");
+      var note=$("#opened-from");
+      if(note) note.hidden=false;
+      var bar=document.querySelector("#demo-bar .left");
+      if(bar) bar.textContent="Открыто из уведомления Радара. Дальше — разбор по бумаге.";
+    }
+  }
+  var scName=(q.get("scenario")||"").trim().toLowerCase();
+  if(scName && !opened){
+    var mm={default:0,coupon:1,rating:2,techdefault:0};
+    var want=mm[scName];
+    if(want!=null && SCENARIOS[want]){
+      var list2=pickList(),idx2=-1;
+      for(var j=0;j<list2.length;j++){if(SCENARIOS[want].match(list2[j])){idx2=j;break;}}
+      if(idx2>=0){opened=true;selectScenario(idx2);}
+    }
+  }
+  if(!opened && (q.get("demo")==="1"||q.get("demo")==="true")) startDemo();
+}
+// ── устойчивая загрузка данных: сеть → localStorage → встроенный сценарий ──
+function loadCardsResilient(){
+  var LS="radar_cards_v1";
+  function fromLS(){try{var s=localStorage.getItem(LS);if(s){var a=JSON.parse(s);if(a&&a.length)return a;}}catch(e){}return null;}
+  function fromFallback(){var f=window.__RADAR_FALLBACK;return (f&&f.length)?f.slice():[];}
+  function withTimeout(p,ms){return new Promise(function(res,rej){var t=setTimeout(function(){rej(new Error("timeout"))},ms);p.then(function(v){clearTimeout(t);res(v)},function(e){clearTimeout(t);rej(e)})});}
+  var net=withTimeout(fetch("cards.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json();}),3500);
+  net.then(function(list){
+    if(list&&list.length){try{localStorage.setItem(LS,JSON.stringify(list))}catch(e){}}
+    setNet("online");boot(list,"network");
+  }).catch(function(){
+    var cached=fromLS();
+    if(cached){setNet("cache");boot(cached,"cache");}
+    else{setNet("offline");boot(fromFallback(),"fallback");}
+  });
+}
+loadCardsResilient();
+window.addEventListener("online",function(){setNet("online")});
+window.addEventListener("offline",function(){setNet("cache")});
+if("serviceWorker" in navigator){
+  window.addEventListener("load",function(){
+    try{navigator.serviceWorker.register("sw.js").catch(function(){});}catch(e){}
+  });
+}
+})();
+</script>
+</body>
+</html>
